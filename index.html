@@ -1,0 +1,4056 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnglishSpark — Живой английский с нуля</title>
+<style>
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef0f7;
+  --text: #1c1f2e;
+  --text-muted: #5d6478;
+  --border: #e3e6f0;
+  --primary: #5b5ce6;
+  --primary-dark: #4344c4;
+  --primary-soft: #eeeeff;
+  --success: #10b981;
+  --success-dark: #059669;
+  --success-soft: #e6f9f2;
+  --warn: #f59e0b;
+  --warn-soft: #fef6e4;
+  --danger: #f43f5e;
+  --danger-dark: #d92647;
+  --danger-soft: #feecef;
+  --shadow-sm: 0 2px 8px rgba(28, 31, 46, 0.05);
+  --shadow-md: 0 8px 24px rgba(28, 31, 46, 0.08);
+  --radius: 18px;
+  --radius-sm: 12px;
+}
+
+[data-theme="dark"] {
+  --bg: #11131d;
+  --surface: #1b1e2e;
+  --surface-2: #25293d;
+  --text: #f1f3fa;
+  --text-muted: #9aa3ba;
+  --border: #2c3147;
+  --primary: #7c7dff;
+  --primary-dark: #5b5ce6;
+  --primary-soft: #252652;
+  --success: #22c58b;
+  --success-dark: #10a36f;
+  --success-soft: #13352b;
+  --warn: #fbbf24;
+  --warn-soft: #3a2e12;
+  --danger: #fb5f7b;
+  --danger-dark: #e13b5a;
+  --danger-soft: #3d1822;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  padding-bottom: 84px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+/* Header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(27, 30, 46, 0.88);
+}
+
+.topbar-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), #9b5de5);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 3px 10px rgba(91, 92, 230, 0.3);
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.stat-pill.streak { color: var(--warn); background: var(--warn-soft); }
+.stat-pill.xp { color: var(--primary); background: var(--primary-soft); }
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.icon-btn:hover { background: var(--border); }
+.icon-btn:active { transform: scale(0.93); }
+
+/* Desktop Nav */
+.desktop-nav {
+  display: none;
+  gap: 4px;
+  background: var(--surface-2);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.nav-tab {
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-tab.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Mobile Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+
+.bnav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.bnav-btn .ico { font-size: 20px; line-height: 1.2; }
+.bnav-btn.active {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+@media (min-width: 760px) {
+  body { padding-bottom: 32px; }
+  .desktop-nav { display: flex; }
+  .bottom-nav { display: none; }
+}
+
+/* Main container */
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+.view { display: none; animation: fadeIn 0.22s ease; }
+.view.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.92); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.shake { animation: shake 0.3s ease; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Hero Banner on Home */
+.hero-card {
+  background: linear-gradient(135deg, #5b5ce6 0%, #8358e8 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 10px 26px rgba(91, 92, 230, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  margin-bottom: 4px;
+}
+
+.hero-sub {
+  font-size: 14px;
+  opacity: 0.9;
+  max-width: 500px;
+}
+
+.level-badge {
+  background: rgba(255, 255, 255, 0.18);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.goal-wrap {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.goal-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.progress-track {
+  height: 9px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #ffd166;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.progress-track.dark {
+  background: var(--surface-2);
+}
+
+.progress-track.dark .progress-fill {
+  background: linear-gradient(90deg, var(--primary), #9b5de5);
+}
+
+.week-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+
+.day-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.day-dot.done {
+  background: #ffd166;
+  color: #3a2e00;
+}
+
+/* Badges Strip */
+.badges-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 20px;
+  scrollbar-width: none;
+}
+
+.badges-strip::-webkit-scrollbar { display: none; }
+
+.badge-chip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.5;
+  transition: all 0.2s ease;
+}
+
+.badge-chip.unlocked {
+  opacity: 1;
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+/* Module Path */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .module-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.module-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  position: relative;
+}
+
+.module-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary);
+}
+
+.module-card.completed {
+  border-color: var(--success);
+}
+
+.module-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.module-emoji {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.module-card.completed .module-emoji {
+  background: var(--success-soft);
+}
+
+.module-meta { flex: 1; min-width: 0; }
+
+.module-num {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+}
+
+.module-title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.module-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.module-status {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.module-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 14px;
+  transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+}
+
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--primary-dark);
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--success-dark);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--danger-dark);
+}
+
+.btn-soft {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.btn-soft:hover:not(:disabled) { background: var(--border); }
+
+.btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+.btn-full { width: 100%; }
+
+/* Lesson View */
+.lesson-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.lesson-progress { flex: 1; }
+
+.lesson-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px 20px;
+  box-shadow: var(--shadow-md);
+  animation: popIn 0.22s ease;
+}
+
+.task-type-pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.task-prompt {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+
+.word-showcase {
+  text-align: center;
+  padding: 22px 16px;
+  background: var(--surface-2);
+  border-radius: 18px;
+  margin-bottom: 18px;
+}
+
+.word-big-emoji { font-size: 48px; margin-bottom: 6px; }
+.word-en { font-size: 32px; font-weight: 900; letter-spacing: -0.5px; color: var(--primary); }
+.word-phonetic { font-size: 15px; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
+.word-ru { font-size: 22px; font-weight: 800; margin-top: 10px; }
+
+.audio-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.hook-box {
+  background: var(--warn-soft);
+  border-left: 4px solid var(--warn);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.example-box {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Options */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 520px) {
+  .options-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.option-btn {
+  text-align: left;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 700;
+  transition: all 0.14s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.option-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.option-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.option-btn.correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success-dark);
+}
+
+.option-btn.wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger-dark);
+}
+
+.option-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+
+/* Sentence Builder */
+.answer-zone {
+  min-height: 62px;
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+  background: var(--surface-2);
+}
+
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.word-chip {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: 0 2px 0 var(--border);
+  font-weight: 700;
+  font-size: 15px;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.word-chip:hover { border-color: var(--primary); }
+.word-chip:active { transform: translateY(1px); }
+.word-chip.used { opacity: 0.28; pointer-events: none; }
+.word-chip.placed {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: none;
+}
+
+/* Feedback Banner */
+.feedback {
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 14px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  animation: fadeIn 0.2s ease;
+}
+
+.feedback.show { display: flex; }
+.feedback.ok { background: var(--success-soft); border: 1px solid var(--success); }
+.feedback.bad { background: var(--danger-soft); border: 1px solid var(--danger); }
+.feedback-title { font-weight: 800; font-size: 16px; }
+.feedback.ok .feedback-title { color: var(--success-dark); }
+.feedback.bad .feedback-title { color: var(--danger-dark); }
+.feedback-body { font-size: 14px; }
+
+/* Guide / Rule Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 19, 29, 0.55);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px;
+  max-width: 520px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+  animation: popIn 0.2s ease;
+}
+
+.modal-title { font-size: 20px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+/* Speed Game */
+.game-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface-2);
+  padding: 12px 16px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  font-weight: 800;
+}
+
+.timer-num { font-size: 22px; color: var(--primary); }
+.timer-num.low { color: var(--danger); }
+
+.game-word-card {
+  text-align: center;
+  padding: 28px 16px;
+  background: var(--primary-soft);
+  border-radius: 18px;
+  margin-bottom: 16px;
+}
+
+.game-word {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+/* Dictionary */
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+.search-input:focus { border-color: var(--primary); }
+
+.filter-pills {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.filter-pill.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.vocab-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.vocab-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vocab-info { flex: 1; min-width: 0; }
+.vocab-en { font-size: 16px; font-weight: 800; color: var(--primary); }
+.vocab-ph { font-size: 12px; color: var(--text-muted); }
+.vocab-ru { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.vocab-hook { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* Cheat Sheets */
+.cheats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cheat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cheat-title {
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cheat-text {
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.builder-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.builder-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.builder-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  width: 68px;
+  flex-shrink: 0;
+}
+
+.b-chip {
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1.5px solid transparent;
+}
+
+.b-chip.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.builder-output {
+  background: var(--primary-soft);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.t-box {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.t-box strong { display: block; color: var(--primary); margin-bottom: 4px; }
+
+.pattern-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pattern-item {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  border: 1px solid transparent;
+}
+
+.pattern-item:hover { border-color: var(--primary); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  background: #1c1f2e;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 200;
+  transition: all 0.25s ease;
+  box-shadow: var(--shadow-md);
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 150;
+}
+
+
+/* Dialogues Chat UI */
+.dialogue-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.dialogue-tabs::-webkit-scrollbar { display: none; }
+
+.dlg-tab {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+}
+.dlg-tab.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.chat-msg {
+  max-width: 88%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  animation: fadeIn 0.2s ease;
+}
+.chat-msg.them {
+  align-self: flex-start;
+  background: var(--surface-2);
+  border-bottom-left-radius: 4px;
+}
+.chat-msg.me {
+  align-self: flex-end;
+  background: var(--primary);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.chat-msg .c-en { font-weight: 800; font-size: 15px; }
+.chat-msg .c-ph { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+.chat-msg .c-ru { font-size: 13px; opacity: 0.85; margin-top: 3px; }
+.chat-msg-actions { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+
+.review-banner {
+  background: var(--surface);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.realtalk-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (min-width: 560px) {
+  .realtalk-grid { grid-template-columns: 1fr 1fr; }
+}
+.rt-card {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.rt-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--border);
+  color: var(--text-muted);
+}
+.rt-tag.live {
+  background: var(--success-soft);
+  color: var(--success-dark);
+}
+
+
+/* Movie Listening Trainer */
+.movie-scene-card {
+  background: var(--surface-2);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+}
+.movie-genre {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+.movie-speed-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.subtitle-box {
+  background: #141622;
+  color: #f8fafc;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin: 12px 0;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.45;
+  letter-spacing: 0.1px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+}
+.subtitle-box.blurred {
+  filter: blur(7px);
+  user-select: none;
+  cursor: pointer;
+}
+.sub-hl {
+  color: #ffd166;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+.movie-decode {
+  background: var(--warn-soft);
+  border-left: 4px solid var(--warn);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.movie-ru-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  margin-top: 8px;
+}
+.step-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.step-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.step-pill.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+
+/* Sync Modal */
+.sync-section {
+  background: var(--surface-2);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.sync-label {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  display: block;
+}
+.sync-textarea {
+  width: 100%;
+  min-height: 76px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 10px;
+  font-family: monospace;
+  font-size: 12px;
+  resize: vertical;
+  margin-bottom: 8px;
+  outline: none;
+}
+.sync-textarea:focus { border-color: var(--primary); }
+.sync-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sync-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+
+/* Learning Stages */
+.stage-block {
+  margin-bottom: 24px;
+}
+.stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--primary);
+}
+.stage-title {
+  font-size: 16px;
+  font-weight: 800;
+}
+.stage-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.stage-pill {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--surface);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+}
+.module-card.next-up {
+  border-color: var(--primary);
+  box-shadow: 0 6px 20px rgba(91, 92, 230, 0.16);
+}
+.next-badge {
+  position: absolute;
+  top: -10px;
+  right: 14px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  box-shadow: 0 3px 8px rgba(91, 92, 230, 0.35);
+}
+
+/* Complete Screen */
+.complete-card {
+  text-align: center;
+  padding: 32px 20px;
+}
+
+.complete-emoji { font-size: 64px; margin-bottom: 10px; }
+.complete-stats {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.c-stat {
+  background: var(--surface-2);
+  padding: 12px 20px;
+  border-radius: 14px;
+  min-width: 100px;
+}
+.c-stat strong { display: block; font-size: 22px; color: var(--primary); }
+.c-stat span { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="toast" class="toast"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <span>EnglishSpark</span>
+    </div>
+
+    <nav class="desktop-nav" aria-label="Навигация">
+      <button class="nav-tab active" data-view="home">Карта пути</button>
+      <button class="nav-tab" data-view="dialogues">Диалоги</button>
+      <button class="nav-tab" data-view="movies">Кино</button>
+      <button class="nav-tab" data-view="game">Игра 60с</button>
+      <button class="nav-tab" data-view="vocab">Словарь</button>
+      <button class="nav-tab" data-view="cheats">Секреты</button>
+    </nav>
+
+    <div class="stats-row">
+      <div class="stat-pill streak" title="Серия дней подряд">🔥 <span id="hud-streak">0</span></div>
+      <div class="stat-pill xp" title="Твои очки опыта">⚡ <span id="hud-xp">0</span></div>
+      <button class="icon-btn" id="btn-sync" title="Синхронизация прогресса между ПК и телефоном">🔄</button>
+      <button class="icon-btn" id="btn-sound" title="Звуковые эффекты">🔊</button>
+      <button class="icon-btn" id="btn-theme" title="Сменить тему">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- HOME / PATH VIEW -->
+  <section id="view-home" class="view active">
+    <div class="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-title" id="hero-greeting">Привет! Поехали в английский без скуки 👋</div>
+          <div class="hero-sub">Никакой нудной зубрёжки. Короткие миссии по 3 минуты, живая озвучка и объяснения «на пальцах».</div>
+        </div>
+        <div class="level-badge" id="hero-level">Ур. 1 • Новичок</div>
+      </div>
+
+      <div class="goal-wrap">
+        <div class="goal-label">
+          <span>Цель на сегодня</span>
+          <span id="daily-xp-text">0 / 50 XP</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="daily-xp-bar" style="width: 0%"></div>
+        </div>
+        <div class="week-dots" id="week-dots"></div>
+      </div>
+    </div>
+
+    <div class="badges-strip" id="badges-strip"></div>
+    <div id="smart-review-slot"></div>
+
+    <div class="section-head">
+      <div class="section-title">Твой маршрут с нуля</div>
+      <button class="btn btn-soft btn-sm" id="btn-reset-progress" style="display:none">Сбросить</button>
+    </div>
+
+    <div class="module-grid" id="module-grid"></div>
+  </section>
+
+  <!-- LESSON VIEW -->
+  <section id="view-lesson" class="view">
+    <div class="lesson-header">
+      <button class="icon-btn" id="btn-exit-lesson" title="Выйти">✕</button>
+      <div class="lesson-progress">
+        <div class="progress-track dark">
+          <div class="progress-fill" id="lesson-bar" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="stat-pill xp" id="lesson-counter">1/10</div>
+    </div>
+
+    <div id="lesson-stage"></div>
+  </section>
+
+  <!-- DIALOGUES VIEW -->
+  <section id="view-dialogues" class="view">
+    <div class="section-head">
+      <div class="section-title">💬 Живые диалоги</div>
+      <button class="btn btn-soft btn-sm" id="btn-dlg-reset">Начать заново</button>
+    </div>
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:12px">Так говорят реальные люди. Слушай реплику собеседника и выбирай естественный ответ — тренируй скорость реакции!</p>
+    <div class="dialogue-tabs" id="dialogue-tabs"></div>
+    <div class="card">
+      <div class="chat-box" id="dlg-chat"></div>
+      <div id="dlg-choices-wrap"></div>
+    </div>
+  </section>
+
+  <!-- MOVIES LISTENING VIEW -->
+  <section id="view-movies" class="view">
+    <div class="section-head">
+      <div class="section-title">🎬 Кино-слух (как в оригинале)</div>
+      <span class="stat-pill xp" id="movie-score-pill">Сцена 1/10</span>
+    </div>
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:12px">Тренируй уши понимать быструю речь из фильмов: сначала слушай вслепую, потом открывай английские субтитры и смотри, какие звуки актёры «съедают».</p>
+    <div class="dialogue-tabs" id="movie-tabs"></div>
+    <div class="card" id="movie-stage"></div>
+  </section>
+
+  <!-- SPEED GAME VIEW -->
+  <section id="view-game" class="view">
+    <div class="card">
+      <div class="section-head" style="margin-bottom:8px">
+        <div class="section-title">⚡ Молния: 60 секунд</div>
+        <div class="stat-pill" style="background:var(--warn-soft);color:var(--warn)">🏆 Рекорд: <span id="game-best">0</span></div>
+      </div>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px">Выбирай правильный перевод максимально быстро. За серию правильных ответов — двойные очки!</p>
+
+      <div id="game-lobby" style="text-align:center;padding:24px 0">
+        <div style="font-size:56px;margin-bottom:10px">🏎️</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:14px">Готов проверить скорость?</div>
+        <button class="btn btn-primary" id="btn-start-game" style="font-size:16px;padding:14px 28px">Погнали! (60 сек)</button>
+      </div>
+
+      <div id="game-active" style="display:none">
+        <div class="game-hud">
+          <div>⏱️ <span class="timer-num" id="game-timer">60</span>с</div>
+          <div>🔥 x<span id="game-combo">1</span></div>
+          <div>⭐ <span id="game-score">0</span></div>
+        </div>
+        <div class="game-word-card">
+          <div class="game-word" id="game-word">Hello</div>
+          <div class="word-phonetic" id="game-phonetic">[хэло́у]</div>
+        </div>
+        <div class="options-grid" id="game-options"></div>
+      </div>
+
+      <div id="game-over" style="display:none;text-align:center;padding:20px 0">
+        <div style="font-size:54px;margin-bottom:8px">🎉</div>
+        <div style="font-size:22px;font-weight:900;margin-bottom:6px">Финиш!</div>
+        <div id="game-result-text" style="font-size:15px;color:var(--text-muted);margin-bottom:18px"></div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btn-replay-game">Ещё раз</button>
+          <button class="btn btn-soft" data-goto="home">На карту пути</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOCABULARY VIEW -->
+  <section id="view-vocab" class="view">
+    <div class="section-head">
+      <div class="section-title">🧠 Твой словарь</div>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn btn-primary btn-sm" id="btn-vocab-drill">⚡ Повторить слабые</button><span class="stat-pill xp" id="vocab-count">0 слов</span></div>
+    </div>
+
+    <div class="search-row">
+      <input type="text" class="search-input" id="vocab-search" placeholder="Найти слово (например: кофе или coffee)...">
+    </div>
+
+    <div class="filter-pills">
+      <button class="filter-pill active" data-filter="all">Все слова</button>
+      <button class="filter-pill" data-filter="mastered">Знаю уверенно ⭐</button>
+      <button class="filter-pill" data-filter="learning">Повторить</button>
+    </div>
+
+    <div class="vocab-list" id="vocab-list"></div>
+  </section>
+
+  <!-- CHEAT SHEETS VIEW -->
+  <section id="view-cheats" class="view">
+    <div class="section-head">
+      <div class="section-title">💡 Секреты без занудства</div>
+    </div>
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px">То, что учителя объясняют по 40 минут — здесь за 30 секунд простым языком.</p>
+
+    <div class="cheats-grid">
+
+      <!-- Interactive Builder -->
+      <div class="cheat-card">
+        <div class="cheat-title">🧩 Конструктор фраз (попробуй понажимать!)</div>
+        <div class="cheat-text">Английский работает как Lego: просто ставишь <strong>Кто → Что делает → Что именно</strong>. Никаких окончаний в половине случаев!</div>
+        <div class="builder-rows">
+          <div class="builder-row" id="b-subj"></div>
+          <div class="builder-row" id="b-verb"></div>
+          <div class="builder-row" id="b-obj"></div>
+        </div>
+        <div class="builder-output">
+          <div>
+            <div style="font-size:20px;font-weight:900;color:var(--primary)" id="b-result-en">I want coffee</div>
+            <div style="font-size:13px;color:var(--text-muted)" id="b-result-ru">Я хочу кофе</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="b-speak">🔊 Послушать</button>
+        </div>
+      </div>
+
+      <!-- The DO Trick -->
+      <div class="cheat-card">
+        <div class="cheat-title">❓ Как задать вопрос — всего 1 слово</div>
+        <div class="cheat-text">В русском мы просто меняем интонацию: «Ты любишь чай?» В английском перед фразой ставят слово-маячок <strong>Do</strong> — это как «вопросительный знак» для ушей, чтобы собеседник сразу понял, что ты спрашиваешь.</div>
+        <div style="background:var(--surface-2);border-radius:12px;padding:12px;font-size:14px;display:flex;flex-direction:column;gap:6px">
+          <div>Утверждение: <strong>You like music.</strong> — Ты любишь музыку.</div>
+          <div>Вопрос: <strong style="color:var(--primary)">Do</strong> <strong>you like music?</strong> — Ты любишь музыку?</div>
+        </div>
+      </div>
+
+      <!-- 3 Tenses -->
+      <div class="cheat-card">
+        <div class="cheat-title">⏰ 3 времени на пальцах</div>
+        <div class="cheat-text">На старте тебе вообще не нужны 12 времён из школы. Для 80% разговоров хватит трёх простых сигналов:</div>
+        <div class="timeline-grid">
+          <div class="t-box">
+            <strong>Прошлое</strong>
+            Добавь <code>-ed</code><br>
+            <span style="color:var(--text-muted)">worked</span><br>работал
+          </div>
+          <div class="t-box">
+            <strong>Обычно</strong>
+            Ничего не меняй<br>
+            <span style="color:var(--text-muted)">work</span><br>работаю
+          </div>
+          <div class="t-box">
+            <strong>Будущее</strong>
+            Поставь <code>will</code><br>
+            <span style="color:var(--text-muted)">will work</span><br>буду работать
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie Watching Plan -->
+      <div class="cheat-card">
+        <div class="cheat-title">🎬 Как смотреть фильмы в оригинале (15 мин в день)</div>
+        <div class="cheat-text">Не пытайся сразу понять весь фильм на 100% — это главная ошибка, из-за которой бросают. Используй метод <strong>«Сначала любимое кино»</strong>:</div>
+        <div style="background:var(--surface-2);border-radius:12px;padding:12px;font-size:13px;display:flex;flex-direction:column;gap:7px">
+          <div><strong>1. Включи знакомый сериал или мультик</strong> (сюжет ты уже знаешь, мозгу в 3 раза легче!).</div>
+          <div><strong>2. Субтитры только АНГЛИЙСКИЕ</strong> (русские выключают слух — ты просто читаешь книгу и не учишь язык).</div>
+          <div><strong>3. Останавливай раз в 2 минуты</strong> только на 1 классную фразу, повтори её вслух как актёр — и смотри дальше!</div>
+        </div>
+      </div>
+
+      <!-- Textbook vs Real Talk -->
+      <div class="cheat-card">
+        <div class="cheat-title">🗣️ Учебник vs Живая речь носителей</div>
+        <div class="cheat-text">Вот почему в фильмах всё звучит быстро: носители склеивают слова. Нажимай 🔊 и сравни:</div>
+        <div class="realtalk-grid" id="realtalk-list"></div>
+      </div>
+
+      <!-- Reading Patterns -->
+      <div class="cheat-card">
+        <div class="cheat-title">👀 Почему пишется одно, а читается другое?</div>
+        <div class="cheat-text">Английский любит склеивать две буквы в один звук. Нажми на любую карточку, чтобы услышать:</div>
+        <div class="pattern-list" id="pattern-list"></div>
+      </div>
+
+      <!-- Words you already know -->
+      <div class="cheat-card">
+        <div class="cheat-title">😎 Секрет уверенности: ты уже знаешь кучу слов!</div>
+        <div class="cheat-text">Эти слова в русском и английском звучат почти одинаково. Просто включи их в речь:</div>
+        <div class="pattern-list" id="cognate-list"></div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Mobile Nav -->
+<nav class="bottom-nav" aria-label="Мобильное меню">
+  <button class="bnav-btn active" data-view="home"><span class="ico">🗺️</span><span>Путь</span></button>
+  <button class="bnav-btn" data-view="dialogues"><span class="ico">💬</span><span>Диалоги</span></button>
+  <button class="bnav-btn" data-view="movies"><span class="ico">🎬</span><span>Кино</span></button>
+  <button class="bnav-btn" data-view="game"><span class="ico">⚡</span><span>Игра</span></button>
+  <button class="bnav-btn" data-view="vocab"><span class="ico">🧠</span><span>Словарь</span></button>
+  <button class="bnav-btn" data-view="cheats"><span class="ico">💡</span><span>Секреты</span></button>
+</nav>
+
+<!-- Rule Modal -->
+<div class="modal-backdrop" id="rule-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-title-text">Шпаргалка</span>
+      <button class="icon-btn" id="btn-close-modal">✕</button>
+    </div>
+    <div id="modal-body-content" style="font-size:15px;line-height:1.6"></div>
+    <button class="btn btn-primary btn-full" id="btn-modal-start" style="margin-top:18px">Понятно! Начать урок →</button>
+  </div>
+</div>
+
+
+<!-- Sync Modal -->
+<div class="modal-backdrop" id="sync-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>🔄 Синхронизатор прогресса</span>
+      <button class="icon-btn" id="btn-close-sync">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Так как сайт работает без интернета и серверов, переносить прогресс между ПК и телефоном проще всего <strong>одним коротким кодом</strong> (например, через Telegram «Избранное») или файлом-копией.</p>
+
+    <div class="sync-section">
+      <span class="sync-label">1. Перенести ОТСЮДА на другое устройство</span>
+      <textarea class="sync-textarea" id="sync-export-box" readonly placeholder="Нажми «Создать код», чтобы получить твой код прогресса..."></textarea>
+      <div class="sync-row">
+        <button class="btn btn-primary btn-sm" id="btn-sync-gen">📋 Создать и скопировать код</button>
+        <button class="btn btn-soft btn-sm" id="btn-sync-download">💾 Скачать файл</button>
+      </div>
+    </div>
+
+    <div class="sync-section" style="margin-bottom:0">
+      <span class="sync-label">2. Загрузить СЮДА прогресс с другого устройства</span>
+      <textarea class="sync-textarea" id="sync-import-box" placeholder="Вставь сюда код прогресса с телефона или ПК..."></textarea>
+      <div class="sync-row">
+        <button class="btn btn-success btn-sm" id="btn-sync-merge">🤝 Объединить (не терять прогресс)</button>
+        <button class="btn btn-soft btn-sm" id="btn-sync-replace">Заменить</button>
+      </div>
+      <div class="sync-row" style="margin-top:8px">
+        <label class="btn btn-soft btn-sm" style="cursor:pointer">
+          📂 Загрузить из файла (.json)
+          <input type="file" id="sync-file-input" accept=".json,application/json" style="display:none">
+        </label>
+      </div>
+      <div class="sync-note">Совет: <strong>«Объединить»</strong> бережно сложит пройденные уроки, выученные слова и рекорды с обоих устройств.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ---------- DATA ----------
+  const MODULES = [
+    {
+      id: 'm1',
+      emoji: '👋',
+      title: 'Привет и базовый выживач',
+      desc: 'Первые фразы, с которыми можно поздороваться и не потеряться',
+      ruleTitle: 'Как говорить вежливо без лишних слов',
+      ruleHtml: `
+        <p style="margin-bottom:10px">В английском почти нет строгих «вы» и «ты» — всегда просто <strong>you</strong>! И они обожают мягкие слова вроде <strong>please</strong> и <strong>thanks</strong>.</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <div>💡 <strong>Hi</strong> — как наше «Привет»</div>
+          <div>💡 <strong>Good</strong> — хорошее, круто</div>
+          <div>💡 <strong>Sorry</strong> — не только «прости», но и «ой, извини, не расслышал»</div>
+        </div>
+        <p>Совет: не бойся акцента. Нажимай <strong>🔊 Послушать</strong> и просто повторяй вслух, как слышишь.</p>
+      `,
+      words: [
+        { en: 'Hi!', ph: '[хай]', ru: 'Привет!', emoji: '👋', hook: 'Как «Хай!», самое короткое и дружелюбное приветствие.', exEn: 'Hi! How are you?', exRu: 'Привет! Как дела?' },
+        { en: 'Thanks', ph: '[сэнкс]', ru: 'Спасибо', emoji: '🙏', hook: 'Кончик языка слегка между зубами на первом звуке (не просто «с», а мягкое «с/ф»). Для «большое спасибо» — Thanks a lot!', exEn: 'Thanks, my friend!', exRu: 'Спасибо, друг!' },
+        { en: 'Please', ph: '[плиз]', ru: 'Пожалуйста', emoji: '😊', hook: '«Ну плиз!» — ты наверняка слышал это слово в фильмах и играх.', exEn: 'Water, please.', exRu: 'Воды, пожалуйста.' },
+        { en: 'Sorry', ph: '[со́ри]', ru: 'Извини', emoji: '😅', hook: 'Почти как русское «сорри», только чуть мягче.', exEn: 'Sorry, I am late.', exRu: 'Извини, я опоздал.' },
+        { en: 'Yes', ph: '[йес]', ru: 'Да', emoji: '👍', hook: 'Радостное «Йес!» — победа!', exEn: 'Yes, I am ready.', exRu: 'Да, я готов.' },
+        { en: 'No', ph: '[но́у]', ru: 'Нет', emoji: '🙅', hook: 'Не просто «но», а с мягким «у» на конце.', exEn: 'No, thanks.', exRu: 'Нет, спасибо.' },
+        { en: 'How are you?', ph: '[ха́у ар ю]', ru: 'Как дела?', emoji: '💬', hook: 'Буквально «Как есть ты?». В жизни часто отвечают просто Good!', exEn: 'Hi! How are you?', exRu: 'Привет! Как дела?' },
+        { en: "I'm good", ph: '[айм гуд]', ru: 'У меня всё хорошо', emoji: '😎', hook: "I'm = я есть, good = хорошо. Коротко и естественно.", exEn: "I'm good, thanks!", exRu: 'Всё отлично, спасибо!' }
+      ],
+      sentences: [
+        { ru: 'Привет! Как дела?', words: ['Hi!', 'How', 'are', 'you?'], distract: ['Thanks', 'No'] },
+        { ru: 'Нет, спасибо.', words: ['No,', 'thanks.'], distract: ['Yes', 'Sorry'] },
+        { ru: 'Всё хорошо, спасибо!', words: ["I'm", 'good,', 'thanks!'], distract: ['Please', 'are'] }
+      ]
+    },
+    {
+      id: 'm2',
+      emoji: '🧩',
+      title: 'Я, ты и мои желания',
+      desc: 'Собираем первые настоящие предложения как конструктор Lego',
+      ruleTitle: 'Формула «Кто + Действие + Что»',
+      ruleHtml: `
+        <p style="margin-bottom:10px">В английском слова не любят меняться. Просто ставь их в правильную очередь:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>I like</strong> — мне нравится<br>
+          <strong>I want</strong> — я хочу<br>
+          <strong>I need</strong> — мне нужно<br>
+          <strong>I have</strong> — у меня есть
+        </div>
+        <p>Представь: замени «I» на «We» — и сразу готовая фраза для компании! <em>We want coffee.</em></p>
+      `,
+      words: [
+        { en: 'I', ph: '[ай]', ru: 'Я', emoji: '🙋', hook: 'Всегда пишется с БОЛЬШОЙ буквы, даже в середине фразы.', exEn: 'I like music.', exRu: 'Мне нравится музыка.' },
+        { en: 'You', ph: '[ю]', ru: 'Ты / Вы', emoji: '👉', hook: 'Одно слово сразу и для друга, и для незнакомца — удобно!', exEn: 'You are cool!', exRu: 'Ты крутой!' },
+        { en: 'We', ph: '[уи]', ru: 'Мы', emoji: '👥', hook: 'Как радостный крик «Уиии!» на горках вместе с друзьями.', exEn: 'We are ready.', exRu: 'Мы готовы.' },
+        { en: 'Like', ph: '[лайк]', ru: 'Нравиться / любить', emoji: '❤️', hook: 'Прямо как поставить лайк под постом!', exEn: 'I like this song.', exRu: 'Мне нравится эта песня.' },
+        { en: 'Want', ph: '[уонт]', ru: 'Хотеть', emoji: '✨', hook: 'Запомни через «уонт»: я хочу чего-то нового.', exEn: 'I want coffee.', exRu: 'Я хочу кофе.' },
+        { en: 'Need', ph: '[нид]', ru: 'Нуждаться / нужно', emoji: '🎯', hook: 'Похоже на «надо» — оба начинаются с «н» и «д».', exEn: 'I need water.', exRu: 'Мне нужна вода.' },
+        { en: 'Have', ph: '[хэв]', ru: 'Иметь / у меня есть', emoji: '🎒', hook: 'Буквально «владею». I have = у меня есть.', exEn: 'I have a plan.', exRu: 'У меня есть план.' },
+        { en: 'Good', ph: '[гуд]', ru: 'Хороший', emoji: '👌', hook: 'Знакомо по выражению «гуд гейм» (GG).', exEn: 'This is good!', exRu: 'Это хорошо!' }
+      ],
+      sentences: [
+        { ru: 'Я хочу кофе.', words: ['I', 'want', 'coffee.'], distract: ['need', 'We'] },
+        { ru: 'Мне нравится это.', words: ['I', 'like', 'this.'], distract: ['have', 'You'] },
+        { ru: 'У меня есть план.', words: ['I', 'have', 'a', 'plan.'], distract: ['want', 'no'] }
+      ]
+    },
+    {
+      id: 'm3',
+      emoji: '☕',
+      title: 'Кофе, еда и заказы',
+      desc: 'Как легко заказать еду, спросить цену и поблагодарить',
+      ruleTitle: 'Волшебная фраза для любого кафе',
+      ruleHtml: `
+        <p style="margin-bottom:10px">Не обязательно говорить «Дайте мне» (это звучит грубовато). В кафе просто скажи:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>Can I have coffee, please?</strong><br>
+          <span style="color:var(--text-muted);font-size:13px">«Можно мне кофе, пожалуйста?»</span>
+        </div>
+        <p>А чтобы узнать цену, запомни 3 слова: <strong>How much?</strong> (Сколько стоит?)</p>
+      `,
+      words: [
+        { en: 'Coffee', ph: '[ко́фи]', ru: 'Кофе', emoji: '☕', hook: 'Почти одинаково, просто ударение на первый слог.', exEn: 'Hot coffee, please.', exRu: 'Горячий кофе, пожалуйста.' },
+        { en: 'Water', ph: '[уо́тэр]', ru: 'Вода', emoji: '💧', hook: 'Похоже на «ватэр» (помнишь ватерполо?).', exEn: 'I need water.', exRu: 'Мне нужна вода.' },
+        { en: 'Tea', ph: '[ти]', ru: 'Чай', emoji: '🍵', hook: 'Короткое слово всего из 3 букв, читается просто «ти».', exEn: 'Green tea, please.', exRu: 'Зелёный чай, пожалуйста.' },
+        { en: 'Food', ph: '[фуд]', ru: 'Еда', emoji: '🍔', hook: 'Как «фаст-фуд» — быстрая еда!', exEn: 'The food is great.', exRu: 'Еда отличная.' },
+        { en: 'How much?', ph: '[ха́у мач]', ru: 'Сколько стоит?', emoji: '💸', hook: 'Используется всегда, когда нужно узнать цену.', exEn: 'How much is it?', exRu: 'Сколько это стоит?' },
+        { en: 'Delicious', ph: '[дили́шэс]', ru: 'Очень вкусно', emoji: '😋', hook: 'Представь слово «деликатес» — корень тот же!', exEn: 'This pizza is delicious!', exRu: 'Эта пицца очень вкусная!' },
+        { en: 'The bill', ph: '[зэ бил]', ru: 'Счёт', emoji: '🧾', hook: 'На «The» кончик языка слегка к зубам ([зэ]). В ресторане просто: The bill, please!', exEn: 'Can I have the bill?', exRu: 'Можно счёт?' },
+        { en: 'Can I have...?', ph: '[кэн ай хэв]', ru: 'Можно мне...?', emoji: '🍽️', hook: 'В беглой речи сливается в [кэнай хэв] — самый вежливый способ попросить что угодно.', exEn: 'Can I have tea?', exRu: 'Можно мне чай?' }
+      ],
+      sentences: [
+        { ru: 'Можно мне кофе, пожалуйста?', words: ['Can', 'I', 'have', 'coffee,', 'please?'], distract: ['water', 'much'] },
+        { ru: 'Сколько это стоит?', words: ['How', 'much', 'is', 'it?'], distract: ['are', 'bill'] },
+        { ru: 'Счёт, пожалуйста.', words: ['The', 'bill,', 'please.'], distract: ['food', 'tea'] }
+      ]
+    },
+    {
+      id: 'm4',
+      emoji: '⏰',
+      title: 'Время, дни и планы',
+      desc: 'Договориться о встрече: сейчас, сегодня, завтра или позже',
+      ruleTitle: 'Время всегда в конце или в начале',
+      ruleHtml: `
+        <p style="margin-bottom:10px">Не прячь время в середину фразы — английский любит порядок. Ставь его в самый конец:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <em>I am busy <strong>today</strong>.</em> — Я занят сегодня.<br>
+          <em>See you <strong>tomorrow</strong>!</em> — Увидимся завтра!
+        </div>
+        <p>Это сразу звучит как живая речь носителя.</p>
+      `,
+      words: [
+        { en: 'Now', ph: '[на́у]', ru: 'Сейчас', emoji: '⚡', hook: 'Короткое и энергичное «Нау!» — прямо сейчас.', exEn: "Let's go now!", exRu: 'Пошли прямо сейчас!' },
+        { en: 'Today', ph: '[тудэ́й]', ru: 'Сегодня', emoji: '📅', hook: 'To + day = «к этому дню», то есть сегодня.', exEn: 'I am free today.', exRu: 'Я свободен сегодня.' },
+        { en: 'Tomorrow', ph: '[тумо́роу]', ru: 'Завтра', emoji: '🌅', hook: 'Запомни: «ту мо́роу» — до завтрашнего утра.', exEn: 'See you tomorrow!', exRu: 'Увидимся завтра!' },
+        { en: 'Later', ph: '[лэ́йтэр]', ru: 'Позже', emoji: '⏳', hook: 'Как в мемах: «See you later!» — увидимся позже.', exEn: 'Call me later.', exRu: 'Позвони мне позже.' },
+        { en: 'Morning', ph: '[мо́рнинг]', ru: 'Утро', emoji: '☀️', hook: 'Знакомо по фразе Good morning!', exEn: 'Good morning!', exRu: 'Доброе утро!' },
+        { en: 'Night', ph: '[найт]', ru: 'Ночь', emoji: '🌙', hook: 'Good night = спокойной ночи (gh не читается!).', exEn: 'Good night, sleep well.', exRu: 'Спокойной ночи.' },
+        { en: 'Wait', ph: '[уэйт]', ru: 'Ждать / подожди', emoji: '✋', hook: 'Почти как «эй, погоди!».', exEn: 'Wait a minute!', exRu: 'Подожди минутку!' },
+        { en: 'Ready', ph: '[рэ́ди]', ru: 'Готов', emoji: '🚀', hook: 'Как в играх: Ready? Go!', exEn: 'Are you ready?', exRu: 'Ты готов?' }
+      ],
+      sentences: [
+        { ru: 'Увидимся завтра!', words: ['See', 'you', 'tomorrow!'], distract: ['now', 'today'] },
+        { ru: 'Подожди минутку!', words: ['Wait', 'a', 'minute!'], distract: ['later', 'morning'] },
+        { ru: 'Я свободен сегодня.', words: ['I', 'am', 'free', 'today.'], distract: ['night', 'ready'] }
+      ]
+    },
+    {
+      id: 'm5',
+      emoji: '❓',
+      title: 'Вопросы без боли',
+      desc: '5 волшебных слов, с которыми можно узнать что угодно',
+      ruleTitle: 'Секрет вопросительных слов',
+      ruleHtml: `
+        <p style="margin-bottom:10px">Почти все главные вопросы начинаются на <strong>W</strong> (читается как «в/у» или «х»):</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>What?</strong> — Что? &nbsp; <strong>Where?</strong> — Где?<br>
+          <strong>When?</strong> — Когда? &nbsp; <strong>Why?</strong> — Почему?<br>
+          <strong>How?</strong> — Как?
+        </div>
+        <p>Просто ставь любое из них в начало, и собеседник уже понимает, что ты спрашиваешь.</p>
+      `,
+      words: [
+        { en: 'What?', ph: '[уо́т]', ru: 'Что?', emoji: '🤔', hook: 'Самый популярный вопрос в фильмах: What?!', exEn: 'What is this?', exRu: 'Что это?' },
+        { en: 'Where?', ph: '[уэ́ар]', ru: 'Где? / Куда?', emoji: '📍', hook: 'Запомни: Where is...? — Где находится...?', exEn: 'Where is the exit?', exRu: 'Где выход?' },
+        { en: 'When?', ph: '[уэ́н]', ru: 'Когда?', emoji: '🗓️', hook: 'Звучит как «вэн» — запомни: «вэн» = время, то есть «когда?».', exEn: 'When do we start?', exRu: 'Когда мы начинаем?' },
+        { en: 'Why?', ph: '[уа́й]', ru: 'Почему?', emoji: '🧐', hook: 'Звучит как «уай» — как удивлённое «да ладно, почему?».', exEn: 'Why not?', exRu: 'Почему бы и нет?' },
+        { en: 'Who?', ph: '[ху]', ru: 'Кто?', emoji: '🕵️', hook: 'Тут буква W спит, читается просто «ху».', exEn: 'Who is it?', exRu: 'Кто это?' },
+        { en: 'How?', ph: '[ха́у]', ru: 'Как?', emoji: '🛠️', hook: 'Ты уже знаешь его по How are you?', exEn: 'How does it work?', exRu: 'Как это работает?' },
+        { en: 'Help', ph: '[хэлп]', ru: 'Помощь / помоги', emoji: '🆘', hook: 'Самое известное слово спасения.', exEn: 'I need help.', exRu: 'Мне нужна помощь.' },
+        { en: 'Why not?', ph: '[уа́й нот]', ru: 'Почему бы и нет?', emoji: '🤷', hook: 'Отличная фраза, чтобы согласиться на крутую идею.', exEn: 'Coffee? Why not!', exRu: 'Кофе? Почему бы и нет!' }
+      ],
+      sentences: [
+        { ru: 'Что это?', words: ['What', 'is', 'this?'], distract: ['Where', 'Who'] },
+        { ru: 'Почему бы и нет?', words: ['Why', 'not?'], distract: ['What', 'How'] },
+        { ru: 'Мне нужна помощь.', words: ['I', 'need', 'help.'], distract: ['have', 'why'] }
+      ]
+    },
+    {
+      id: 'm6',
+      emoji: '🔥',
+      title: 'Живые реакции и эмоции',
+      desc: 'Фразы из реальной жизни, чтобы звучать не как учебник',
+      ruleTitle: 'Как звучать живо и естественно',
+      ruleHtml: `
+        <p style="margin-bottom:10px">Носители редко говорят длинными школьными предложениями. Они используют короткие реакции-связки:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>Got it!</strong> — Понял! (вместо длинного «I understand»)<br>
+          <strong>No way!</strong> — Да ладно! Не может быть!<br>
+          <strong>Never mind</strong> — Не бери в голову / забей
+        </div>
+        <p>Выучи эти 8 фраз — и твоя речь сразу станет в 2 раза круче.</p>
+      `,
+      words: [
+        { en: 'Awesome!', ph: '[о́сэм]', ru: 'Круто! / Потрясно!', emoji: '🤩', hook: 'Вместо скучного «very good» всегда говори Awesome!', exEn: 'That is awesome!', exRu: 'Это потрясно!' },
+        { en: 'Got it!', ph: '[го́т ит]', ru: 'Понял! / Принято!', emoji: '🫡', hook: 'Буквально «поймал это» (мысль поймал!).', exEn: 'OK, got it!', exRu: 'Окей, понял!' },
+        { en: 'No way!', ph: '[но́у уэй]', ru: 'Да ладно! / Не верю!', emoji: '😱', hook: 'Буквально «нет пути!» — когда очень удивился.', exEn: 'No way! Really?', exRu: 'Да ладно! Серьёзно?' },
+        { en: "Let's go!", ph: '[лэтс го́у]', ru: 'Погнали!', emoji: '🏃', hook: 'Главный боевой клич для любых приключений.', exEn: "Let's go now!", exRu: 'Погнали прямо сейчас!' },
+        { en: 'Never mind', ph: '[нэ́вэр майнд]', ru: 'Забей / не важно', emoji: '😌', hook: 'Буквально «не бери в ум».', exEn: 'Oh, never mind.', exRu: 'Ой, не бери в голову.' },
+        { en: 'Really?', ph: '[ри́ли]', ru: 'Правда? / Серьёзно?', emoji: '😮', hook: 'Универсальная реакция, чтобы поддержать разговор.', exEn: 'Really? Tell me more!', exRu: 'Правда? Расскажи ещё!' },
+        { en: 'Cool', ph: '[кул]', ru: 'Класс / крутой', emoji: '🕶️', hook: 'Не только «прохладный», но и просто «классно».', exEn: 'Sounds cool!', exRu: 'Звучит классно!' },
+        { en: 'Good luck!', ph: '[гуд лак]', ru: 'Удачи!', emoji: '🍀', hook: 'Пожелание перед важным делом или игрой.', exEn: 'Good luck today!', exRu: 'Удачи сегодня!' }
+      ],
+      sentences: [
+        { ru: 'Да ладно! Серьёзно?', words: ['No', 'way!', 'Really?'], distract: ['Cool', 'Yes'] },
+        { ru: 'Окей, понял!', words: ['OK,', 'got', 'it!'], distract: ['luck', 'go'] },
+        { ru: 'Удачи сегодня!', words: ['Good', 'luck', 'today!'], distract: ['mind', 'way'] }
+      ]
+    },
+    {
+      id: 'm7',
+      emoji: '🔗',
+      title: '«Слова-клей» для живой речи',
+      desc: '8 маленьких слов, которые связывают мысли в длинные фразы',
+      ruleTitle: 'Секрет беглой речи — слова-связки',
+      ruleHtml: `
+        <p style="margin-bottom:10px">Новичок говорит отрывисто: «I like tea. I like coffee. I am tired.» Носитель склеивает мысли <strong>словами-клеем</strong>:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <em>I like tea <strong>and</strong> coffee, <strong>but</strong> I need water <strong>because</strong> I am tired!</em>
+        </div>
+        <p>Выучи эти 8 слов — и твоя речь сразу вырастет на уровень выше.</p>
+      `,
+      words: [
+        { en: 'And', ph: '[энд]', ru: 'И', emoji: '➕', hook: 'Часто в быстрой речи звучит коротко как [эн]: coffee and tea → coffee n tea.', exEn: 'Tea and coffee, please.', exRu: 'Чай и кофе, пожалуйста.' },
+        { en: 'But', ph: '[бат]', ru: 'Но', emoji: '🔄', hook: 'Резкий поворот мысли — как «бат!» в разговоре.', exEn: 'I like it, but it is expensive.', exRu: 'Мне нравится, но дорого.' },
+        { en: 'Because', ph: '[бико́з]', ru: 'Потому что', emoji: '💡', hook: 'В жизни часто сокращают до ’cause [коз].', exEn: 'I am here because of you.', exRu: 'Я здесь из-за тебя.' },
+        { en: 'So', ph: '[со́у]', ru: 'Поэтому / так что', emoji: '➡️', hook: 'Одно из любимых слов носителей, чтобы начать новую мысль.', exEn: 'I am free, so let us meet.', exRu: 'Я свободен, так что давай встретимся.' },
+        { en: 'With', ph: '[уиз]', ru: 'С (кем-то / чем-то)', emoji: '🤝', hook: 'Кончик языка слегка между зубами на конце.', exEn: 'Come with me!', exRu: 'Пойдём со мной!' },
+        { en: 'For', ph: '[фор]', ru: 'Для', emoji: '🎁', hook: 'For you = для тебя. Коротко и полезно.', exEn: 'This is for you.', exRu: 'Это для тебя.' },
+        { en: 'Here', ph: '[хи́ар]', ru: 'Здесь / тут', emoji: '📍', hook: 'Here you go! = «Вот, держи!» (говорят в кафе и магазинах).', exEn: 'I am here now.', exRu: 'Я уже здесь.' },
+        { en: 'There', ph: '[зэ́ар]', ru: 'Там', emoji: '👉', hook: 'Here — тут рядом, there — там дальше.', exEn: 'It is over there.', exRu: 'Это вон там.' }
+      ],
+      sentences: [
+        { ru: 'Пойдём со мной!', words: ['Come', 'with', 'me!'], distract: ['for', 'there'] },
+        { ru: 'Это для тебя.', words: ['This', 'is', 'for', 'you.'], distract: ['with', 'here'] },
+        { ru: 'Чай и кофе, пожалуйста.', words: ['Tea', 'and', 'coffee,', 'please.'], distract: ['but', 'so'] }
+      ]
+    },
+    {
+      id: 'm8',
+      emoji: '⚙️',
+      title: '8 главных глаголов носителей',
+      desc: 'Ядро языка: с ними можно объяснить почти любое действие',
+      ruleTitle: 'Зачем учить эти 8 слов первыми',
+      ruleHtml: `
+        <p style="margin-bottom:10px">В английском есть супер-глаголы, которые покрывают половину всех бытовых ситуаций. Особенно крутое слово — <strong>get</strong> (получить, добраться, купить, стать).</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>I know</strong> — я знаю &nbsp;|&nbsp; <strong>I think</strong> — я думаю<br>
+          <strong>I get it</strong> — я понял (живое!) &nbsp;|&nbsp; <strong>Let's go</strong> — пошли
+        </div>
+        <p>Тренируй их каждый день в «Игре 60с» — и они вылетят на автомат!</p>
+      `,
+      words: [
+        { en: 'Go', ph: '[го́у]', ru: 'Идти / ехать', emoji: '🚶', hook: 'Главное слово движения. Let’s go = погнали!', exEn: 'I go to work.', exRu: 'Я хожу на работу.' },
+        { en: 'Do', ph: '[ду]', ru: 'Делать', emoji: '⚡', hook: 'И действие («делать»), и маячок для вопросов.', exEn: 'Do it now!', exRu: 'Сделай это сейчас!' },
+        { en: 'Make', ph: '[мэйк]', ru: 'Создавать / делать руками', emoji: '🛠️', hook: 'Make coffee (сделать кофе), make a plan (составить план).', exEn: 'Let me make coffee.', exRu: 'Дай я сделаю кофе.' },
+        { en: 'Know', ph: '[но́у]', ru: 'Знать', emoji: '🧠', hook: 'Буква K в начале спит! Читается точно так же, как «no».', exEn: 'I know this place.', exRu: 'Я знаю это место.' },
+        { en: 'Think', ph: '[синк]', ru: 'Думать', emoji: '💭', hook: 'I think so = «Я тоже так думаю».', exEn: 'I think it is good.', exRu: 'Я думаю, это хорошо.' },
+        { en: 'See', ph: '[си]', ru: 'Видеть / понимать', emoji: '👀', hook: 'I see! = «Ага, понятно!» (как будто «вижу мысль»).', exEn: 'See you soon!', exRu: 'Скоро увидимся!' },
+        { en: 'Get', ph: '[гэт]', ru: 'Получить / достать', emoji: '📦', hook: 'Самый гибкий глагол: get coffee (взять кофе), get home (добраться домой).', exEn: 'Can I get water?', exRu: 'Можно мне воды?' },
+        { en: 'Say', ph: '[сэй]', ru: 'Сказать', emoji: '🗣️', hook: 'Say it again = скажи это ещё раз (спасает в любом разговоре!).', exEn: 'Say it again, please.', exRu: 'Повтори это, пожалуйста.' }
+      ],
+      sentences: [
+        { ru: 'Повтори это, пожалуйста.', words: ['Say', 'it', 'again,', 'please.'], distract: ['Know', 'Think'] },
+        { ru: 'Я думаю, это хорошо.', words: ['I', 'think', 'it', 'is', 'good.'], distract: ['know', 'go'] },
+        { ru: 'Я знаю это место.', words: ['I', 'know', 'this', 'place.'], distract: ['make', 'get'] }
+      ]
+    },
+    {
+      id: 'm9',
+      emoji: '🚫',
+      title: 'Отрицания и «не могу / должен»',
+      desc: 'Без них нельзя сказать «не хочу», «не могу», «мне надо» и «никогда»',
+      ruleTitle: 'Как делать «НЕ» в английском за 10 секунд',
+      ruleHtml: `
+        <p style="margin-bottom:10px">Просто ставь <strong>don't</strong> перед глаголом — и готово! Не нужно менять само слово.</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>I want</strong> → I <strong>don't</strong> want (не хочу)<br>
+          <strong>I can</strong> → I <strong>can't</strong> (не могу)<br>
+          <strong>I should</strong> → мне стоит / надо бы<br>
+          <strong>I have to</strong> → мне приходится / обязан
+        </div>
+        <p>В кино <strong>don't</strong> и <strong>can't</strong> звучат почти в каждой сцене!</p>
+      `,
+      words: [
+        { en: "Don't", ph: '[до́унт]', ru: 'Не (для I, you, we, they)', emoji: '🛑', hook: 'Магическое слово отмены: Don’t worry (не переживай), Don’t stop (не останавливайся).', exEn: "I don't know.", exRu: 'Я не знаю.' },
+        { en: "Doesn't", ph: '[да́зэнт]', ru: 'Не (для он / она / оно)', emoji: '🙅', hook: 'Когда речь про друга (he) или подругу (she): He doesn’t like it.', exEn: "It doesn't matter.", exRu: 'Это не имеет значения.' },
+        { en: "Can't", ph: '[кэнт / кант]', ru: 'Не могу / нельзя', emoji: '🔒', hook: 'I can — могу. I can’t — не могу! Коротко и чётко.', exEn: "Sorry, I can't go.", exRu: 'Извини, я не могу пойти.' },
+        { en: 'Should', ph: '[шуд]', ru: 'Стоит / следует', emoji: '💡', hook: 'Буква L внутри спит! Мягкий совет: You should try it.', exEn: 'We should go now.', exRu: 'Нам стоит уже пойти.' },
+        { en: 'Have to', ph: '[хэф ту]', ru: 'Нужно / приходится', emoji: '📌', hook: 'В быстрой речи сливается в [хэ́фта]: I have to go (мне пора идти).', exEn: 'I have to work today.', exRu: 'Мне нужно работать сегодня.' },
+        { en: 'Maybe', ph: '[мэ́йби]', ru: 'Может быть', emoji: '🤔', hook: 'May + be = «может быть». Супер-удобный мягкий ответ.', exEn: 'Maybe tomorrow.', exRu: 'Может быть, завтра.' },
+        { en: 'Never', ph: '[нэ́вэр]', ru: 'Никогда', emoji: '⛔', hook: 'В английском нельзя два «не» в одной фразе! Просто: I never smoke.', exEn: 'Never say never!', exRu: 'Никогда не говори никогда!' },
+        { en: 'Nothing', ph: '[на́син]', ru: 'Ничего', emoji: '⭕', hook: 'No + thing = «нет вещи», то есть ничего.', exEn: 'Nothing special.', exRu: 'Ничего особенного.' }
+      ],
+      sentences: [
+        { ru: 'Извини, я не могу пойти.', words: ['Sorry,', 'I', "can't", 'go.'], distract: ['should', 'never'] },
+        { ru: 'Нам стоит уже пойти.', words: ['We', 'should', 'go', 'now.'], distract: ["don't", 'maybe'] },
+        { ru: 'Ничего особенного.', words: ['Nothing', 'special.'], distract: ['Never', 'Maybe'] }
+      ]
+    },
+    {
+      id: 'm10',
+      emoji: '⏪',
+      title: 'Живое прошлое (глаголы из кино)',
+      desc: '8 самых частых слов в прошедшем времени — звучат в каждом рассказе',
+      ruleTitle: 'Почему эти 8 слов не по правилам',
+      ruleHtml: `
+        <p style="margin-bottom:10px">Обычно в прошлом просто добавляем <code>-ed</code> (worked). Но самые любимые слова носители <strong>сократили за сотни лет</strong> — их проще запомнить как новые слова:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          go → <strong>went</strong> (пошёл) &nbsp;|&nbsp; see → <strong>saw</strong> (видел)<br>
+          say → <strong>said</strong> (сказал) &nbsp;|&nbsp; do → <strong>did</strong> (сделал)<br>
+          have → <strong>had</strong> (имел) &nbsp;|&nbsp; get → <strong>got</strong> (получил)
+        </div>
+        <p>С этими 8 словами ты сможешь рассказать, как прошёл твой день!</p>
+      `,
+      words: [
+        { en: 'Went', ph: '[уэнт]', ru: 'Пошёл / ездил', emoji: '🚶', hook: 'Прошлое от GO. I went home = я пошёл домой.', exEn: 'I went there yesterday.', exRu: 'Я ходил туда вчера.' },
+        { en: 'Saw', ph: '[со]', ru: 'Видел', emoji: '👁️', hook: 'Прошлое от SEE. I saw that movie = я видел этот фильм!', exEn: 'I saw you today.', exRu: 'Я видел тебя сегодня.' },
+        { en: 'Said', ph: '[сэд]', ru: 'Сказал', emoji: '💬', hook: 'Прошлое от SAY. Звучит точно так же, как «грустный» (sad)!', exEn: 'She said yes!', exRu: 'Она сказала «да»!' },
+        { en: 'Did', ph: '[дид]', ru: 'Сделал (и вопрос в прошлом)', emoji: '✅', hook: 'Прошлое от DO. Did you see that? = Ты это видел?!', exEn: 'I did it!', exRu: 'Я сделал это!' },
+        { en: 'Had', ph: '[хэд]', ru: 'Был / имел', emoji: '🎒', hook: 'Прошлое от HAVE. I had a great day = у меня был отличный день.', exEn: 'We had coffee.', exRu: 'Мы выпили кофе.' },
+        { en: 'Got', ph: '[гот]', ru: 'Получил / понял / добрался', emoji: '📦', hook: 'Прошлое от GET. I got it = я понял / я получил это.', exEn: 'I got your message.', exRu: 'Я получил твоё сообщение.' },
+        { en: 'Came', ph: '[кэйм]', ru: 'Пришёл', emoji: '🚪', hook: 'Прошлое от COME. Come → Came.', exEn: 'He came home late.', exRu: 'Он пришёл домой поздно.' },
+        { en: 'Made', ph: '[мэйд]', ru: 'Сделал / создал', emoji: '🛠️', hook: 'Знакомо по надписи «Made in...» — сделано в...', exEn: 'I made a plan.', exRu: 'Я составил план.' }
+      ],
+      sentences: [
+        { ru: 'Я видел тебя сегодня.', words: ['I', 'saw', 'you', 'today.'], distract: ['went', 'said'] },
+        { ru: 'Я получил твоё сообщение.', words: ['I', 'got', 'your', 'message.'], distract: ['had', 'did'] },
+        { ru: 'Я сделал это!', words: ['I', 'did', 'it!'], distract: ['came', 'made'] }
+      ]
+    },
+    {
+      id: 'm11',
+      emoji: '🔢',
+      title: 'Числа, цены и время на часах',
+      desc: 'Чтобы спокойно называть время, торговаться и понимать суммы',
+      ruleTitle: 'Лайфхак с ценами и временем',
+      ruleHtml: `
+        <p style="margin-bottom:10px">В магазине часто не говорят слово «долларов» или «часов» — просто называют число:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>It's ten bucks.</strong> — Это 10 баксов (разговорное!).<br>
+          <strong>See you at five.</strong> — Увидимся в пять.
+        </div>
+        <p>А слово <strong>too much</strong> спасёт, если цена кусается!</p>
+      `,
+      words: [
+        { en: 'One / Two / Five', ph: '[уан / ту / файв]', ru: 'Один / Два / Пять', emoji: '1️⃣', hook: 'База для заказов: Two coffees, please!', exEn: 'Five minutes, please.', exRu: 'Пять минут, пожалуйста.' },
+        { en: 'Ten / Twenty', ph: '[тэн / туэ́нти]', ru: 'Десять / Двадцать', emoji: '🔟', hook: 'В Америке в 20 часто «глотают» вторую t: [туэ́ни].', exEn: 'It costs twenty dollars.', exRu: 'Это стоит двадцать долларов.' },
+        { en: 'Hundred', ph: '[ха́ндрэд]', ru: 'Сто (100)', emoji: '💯', hook: 'One hundred = 100. Звучит почти как «хан» + «дрэд».', exEn: 'A hundred percent!', exRu: 'Сто процентов!' },
+        { en: "O'clock", ph: '[окло́к]', ru: 'Ровно (часов)', emoji: '🕒', hook: 'Используют только для ровного часа: at five o’clock.', exEn: "It's five o'clock.", exRu: 'Сейчас ровно пять часов.' },
+        { en: 'Half past', ph: '[хаф паст]', ru: 'Половина (после)', emoji: '🕧', hook: 'Half past two = половина после двух (2:30).', exEn: 'Meet at half past six.', exRu: 'Встретимся в 6:30.' },
+        { en: 'Cheap', ph: '[чип]', ru: 'Дешёвый', emoji: '🏷️', hook: 'Очень коротко и ясно — cheap (не дорого).', exEn: 'This place is cheap.', exRu: 'Это место недорогое.' },
+        { en: 'Expensive', ph: '[икспэ́нсив]', ru: 'Дорогой (по цене)', emoji: '💎', hook: 'Про деньги всегда expensive (не путай с «дорогой друг»!).', exEn: 'Too expensive for me.', exRu: 'Слишком дорого для меня.' },
+        { en: 'Too much', ph: '[ту мач]', ru: 'Слишком много / дорого', emoji: '😅', hook: 'Отличная фраза на все случаи жизни: Too much work!', exEn: 'That is too much.', exRu: 'Это уже слишком.' }
+      ],
+      sentences: [
+        { ru: 'Это место недорогое.', words: ['This', 'place', 'is', 'cheap.'], distract: ['half', 'one'] },
+        { ru: 'Слишком дорого для меня.', words: ['Too', 'expensive', 'for', 'me.'], distract: ['much', 'ten'] },
+        { ru: 'Пять минут, пожалуйста.', words: ['Five', 'minutes,', 'please.'], distract: ['cheap', 'half'] }
+      ]
+    },
+    {
+      id: 'm12',
+      emoji: '🎭',
+      title: 'Чувства, люди и описания',
+      desc: 'Яркие слова, чтобы описывать свой день, фильмы и настроение',
+      ruleTitle: 'Ставь слово перед предметом или после «is / am»',
+      ruleHtml: `
+        <p style="margin-bottom:10px">В английском прилагательные вообще не меняются по родам и падежам! Одно слово <strong>tired</strong> подходит для всех:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          I am <strong>tired</strong> — я устал(а).<br>
+          She is <strong>tired</strong> — она устала.<br>
+          We are <strong>tired</strong> — мы устали.
+        </div>
+        <p>Никаких окончаний — в 3 раза легче, чем в русском!</p>
+      `,
+      words: [
+        { en: 'Tired', ph: '[та́йэрд]', ru: 'Уставший', emoji: '😴', hook: 'Самая честная фраза вечера: I am so tired!', exEn: 'I am tired today.', exRu: 'Я сегодня устал.' },
+        { en: 'Busy', ph: '[би́зи]', ru: 'Занятой', emoji: '📵', hook: 'Слово из значка «занято» в телефонах и мессенджерах.', exEn: 'Sorry, I am busy.', exRu: 'Извини, я занят.' },
+        { en: 'Happy', ph: '[хэ́пи]', ru: 'Счастливый / довольный', emoji: '😄', hook: 'Все знают по Happy Birthday!', exEn: 'I am happy for you!', exRu: 'Я рад за тебя!' },
+        { en: 'Angry', ph: '[э́нгри]', ru: 'Злой / сердитый', emoji: '😠', hook: 'Как в игре Angry Birds (Злые птички)!', exEn: "Don't be angry.", exRu: 'Не злись.' },
+        { en: 'Weird', ph: '[уи́ард]', ru: 'Странный', emoji: '🤪', hook: 'Обожаемое слово в сериалах: That was weird! (Это было странно).', exEn: 'It is a bit weird.', exRu: 'Это немного странно.' },
+        { en: 'Crazy', ph: '[крэ́йзи]', ru: 'Безумный / сумасшедший', emoji: '🤯', hook: 'Часто говорят в хорошем смысле: Crazy good! (Безумно круто).', exEn: 'That is a crazy idea!', exRu: 'Это безумная идея!' },
+        { en: 'Easy', ph: '[и́зи]', ru: 'Лёгкий / простой', emoji: '🪶', hook: 'Easy! — как в играх: «изи» (просто).', exEn: 'English is easy!', exRu: 'Английский — это легко!' },
+        { en: 'Hard', ph: '[хард]', ru: 'Трудный / тяжёлый', emoji: '🏋️', hook: 'Как режим «Hard mode» в играх!', exEn: 'It is not hard.', exRu: 'Это не сложно.' }
+      ],
+      sentences: [
+        { ru: 'Извини, я занят.', words: ['Sorry,', 'I', 'am', 'busy.'], distract: ['happy', 'easy'] },
+        { ru: 'Английский — это легко!', words: ['English', 'is', 'easy!'], distract: ['hard', 'angry'] },
+        { ru: 'Я рад за тебя!', words: ['I', 'am', 'happy', 'for', 'you!'], distract: ['tired', 'weird'] }
+      ]
+    },
+    {
+      id: 'm13',
+      emoji: '🗺️',
+      title: 'Город, дорога и транспорт',
+      desc: 'Чтобы не потеряться в поездке, вызвать такси и найти вокзал',
+      ruleTitle: 'Учимся спрашивать дорогу за 10 секунд',
+      ruleHtml: `
+        <p style="margin-bottom:10px">Главная связка для любого города — <strong>Where is the...?</strong> (Где находится...?)</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>Turn left</strong> — поверни налево.<br>
+          <strong>Turn right</strong> — поверни направо.<br>
+          <strong>Go straight</strong> — иди прямо.
+        </div>
+        <p>Добавь <em>near here</em> (рядом здесь) — и тебе всегда подскажут короткий путь!</p>
+      `,
+      words: [
+        { en: 'Street', ph: '[стрит]', ru: 'Улица', emoji: '🛣️', hook: 'Знакомо по Street food (уличная еда) и Street dance.', exEn: 'Which street is it?', exRu: 'Какая это улица?' },
+        { en: 'Left', ph: '[лэфт]', ru: 'Налево / левый', emoji: '⬅️', hook: 'Turn left = поверни налево.', exEn: 'Turn left here.', exRu: 'Поверни здесь налево.' },
+        { en: 'Right', ph: '[райт]', ru: 'Направо (и «правильно»)', emoji: '➡️', hook: 'Два значения: «правый» и «прав». Удобно!', exEn: 'It is on the right.', exRu: 'Это справа.' },
+        { en: 'Straight', ph: '[стрэйт]', ru: 'Прямо', emoji: '⬆️', hook: 'Буквы gh снова спят! Go straight = иди прямо.', exEn: 'Go straight ahead.', exRu: 'Иди прямо вперёд.' },
+        { en: 'Station', ph: '[стэ́йшн]', ru: 'Станция / вокзал', emoji: '🚉', hook: 'Как «PlayStation» — игровая станция!', exEn: 'Where is the station?', exRu: 'Где станция?' },
+        { en: 'Airport', ph: '[э́арпорт]', ru: 'Аэропорт', emoji: '✈️', hook: 'Почти как по-русски, только мягче.', exEn: 'To the airport, please.', exRu: 'В аэропорт, пожалуйста.' },
+        { en: 'Taxi', ph: '[тэ́кси]', ru: 'Такси', emoji: '🚕', hook: 'В США ещё часто говорят cab [кэб].', exEn: 'I need a taxi.', exRu: 'Мне нужно такси.' },
+        { en: 'Ticket', ph: '[ти́кит]', ru: 'Билет', emoji: '🎫', hook: 'One ticket, please = один билет, пожалуйста.', exEn: 'Here is my ticket.', exRu: 'Вот мой билет.' }
+      ],
+      sentences: [
+        { ru: 'Поверни здесь налево.', words: ['Turn', 'left', 'here.'], distract: ['right', 'taxi'] },
+        { ru: 'В аэропорт, пожалуйста.', words: ['To', 'the', 'airport,', 'please.'], distract: ['station', 'ticket'] },
+        { ru: 'Мне нужно такси.', words: ['I', 'need', 'a', 'taxi.'], distract: ['street', 'left'] }
+      ]
+    },
+    {
+      id: 'm14',
+      emoji: '🛍️',
+      title: 'Покупки и магазин',
+      desc: 'Купить нужный размер, спросить про карту или наличные и взять чек',
+      ruleTitle: 'Фразы для шопинга без стресса',
+      ruleHtml: `
+        <p style="margin-bottom:10px">Если продавец спрашивает <em>Can I help you?</em>, а ты просто смотришь — улыбнись и скажи:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>Just looking, thanks!</strong> — «Я просто смотрю, спасибо!»
+        </div>
+        <p>А на кассе: <strong>By card, please</strong> (картой) или <strong>Cash</strong> (наличными).</p>
+      `,
+      words: [
+        { en: 'Shop / Store', ph: '[шоп / стор]', ru: 'Магазин', emoji: '🏪', hook: 'App Store, Photoshop — ты уже знаешь оба слова!', exEn: 'This shop is open.', exRu: 'Этот магазин открыт.' },
+        { en: 'Buy', ph: '[бай]', ru: 'Купить', emoji: '🛒', hook: 'Звучит точно так же, как «пока» (bye)!', exEn: 'I want to buy this.', exRu: 'Я хочу это купить.' },
+        { en: 'Pay', ph: '[пэй]', ru: 'Оплатить', emoji: '💳', hook: 'Как Apple Pay / Google Pay!', exEn: 'Can I pay now?', exRu: 'Можно оплатить сейчас?' },
+        { en: 'Card', ph: '[кард]', ru: 'Банковская карта', emoji: '💳', hook: 'By card = картой.', exEn: 'I will pay by card.', exRu: 'Я оплачу картой.' },
+        { en: 'Cash', ph: '[кэш]', ru: 'Наличные', emoji: '💵', hook: 'Как «кэш» — живые деньги!', exEn: 'Cash only, sorry.', exRu: 'Только наличные, извините.' },
+        { en: 'Size', ph: '[сайз]', ru: 'Размер', emoji: '📏', hook: 'Слышишь на каждом сайте одежды: S, M, L — size.', exEn: 'What size is this?', exRu: 'Какой это размер?' },
+        { en: 'Try on', ph: '[трай он]', ru: 'Примерить', emoji: '👕', hook: 'Try = попробовать, on = на себя.', exEn: 'Can I try this on?', exRu: 'Можно это примерить?' },
+        { en: 'Receipt', ph: '[риси́т]', ru: 'Чек (в магазине)', emoji: '🧾', hook: 'Внимание: буква P внутри спит! Не «ресепт», а [риси́т].', exEn: 'Keep your receipt.', exRu: 'Сохрани свой чек.' }
+      ],
+      sentences: [
+        { ru: 'Я хочу это купить.', words: ['I', 'want', 'to', 'buy', 'this.'], distract: ['pay', 'cash'] },
+        { ru: 'Можно это примерить?', words: ['Can', 'I', 'try', 'this', 'on?'], distract: ['size', 'shop'] },
+        { ru: 'Я оплачу картой.', words: ['I', 'will', 'pay', 'by', 'card.'], distract: ['cash', 'receipt'] }
+      ]
+    },
+    {
+      id: 'm15',
+      emoji: '🎬',
+      title: 'Фразы из фильмов и сериалов',
+      desc: 'То, что звучит буквально в каждом фильме — от комедий до боевиков',
+      ruleTitle: 'Почему эти фразы так важны для кино',
+      ruleHtml: `
+        <p style="margin-bottom:10px">В фильмах почти нет школьных диалогов. Герои постоянно кричат одни и те же <strong>короткие шаблоны</strong>:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>What's going on?</strong> — Что происходит?<br>
+          <strong>Are you kidding me?</strong> — Ты серьёзно / шутишь?<br>
+          <strong>Hold on!</strong> — Погоди / держись!
+        </div>
+        <p>Как только запомнишь эти 8 фраз, начнёшь ловить их на слух в любом сериале!</p>
+      `,
+      words: [
+        { en: "What's going on?", ph: '[уо́тс го́уин он?]', ru: 'Что происходит?', emoji: '🚨', hook: 'Есть в каждом фильме, когда герой заходит в комнату.', exEn: "Hey! What's going on?", exRu: 'Эй! Что происходит?' },
+        { en: 'Are you kidding me?', ph: '[ар ю ки́дин ми?]', ru: 'Ты издеваешься? / Шутишь?', emoji: '😲', hook: 'Kidding = шутить. В жизни говорят и короче: No kidding! (Не может быть!).', exEn: 'Are you kidding me right now?', exRu: 'Ты сейчас серьёзно?' },
+        { en: "I'm on my way", ph: '[айм он май уэй]', ru: 'Я уже в пути / иду', emoji: '🏃', hook: 'Буквально «я на моём пути». Главная фраза для звонков.', exEn: "Wait, I'm on my way!", exRu: 'Подожди, я уже иду!' },
+        { en: 'Hold on!', ph: '[хо́улд он]', ru: 'Погоди / подожди!', emoji: '✋', hook: 'Синоним «Wait a second», но звучит гораздо живее.', exEn: 'Hold on, let me check.', exRu: 'Погоди, дай проверю.' },
+        { en: "Don't worry about it", ph: '[до́унт уо́ри эба́ут ит]', ru: 'Не переживай / забей', emoji: '😌', hook: 'Супер-частая реакция в фильмах в ответ на «Sorry!».', exEn: "It's OK, don't worry about it.", exRu: 'Всё ок, не парься.' },
+        { en: 'Take it easy', ph: '[тэ́йк ит и́зи]', ru: 'Расслабься / не горячись', emoji: '🧘', hook: 'Буквально «принимай это легко». Ещё так прощаются: «Береги себя!».', exEn: 'Hey, take it easy!', exRu: 'Эй, полегче / расслабься!' },
+        { en: 'I have no idea', ph: '[ай хэв но́у айди́а]', ru: 'Понятия не имею', emoji: '🤷', hook: 'Круче и естественнее, чем просто «I don’t know».', exEn: 'Sorry, I have no idea.', exRu: 'Извини, понятия не имею.' },
+        { en: "You're right", ph: '[юр райт]', ru: 'Ты прав', emoji: '✅', hook: 'Коротко, по-дружески, слышно в каждой сцене.', exEn: "Yeah, you're right.", exRu: 'Да, ты прав.' }
+      ],
+      sentences: [
+        { ru: 'Погоди, дай проверю.', words: ['Hold', 'on,', 'let', 'me', 'check.'], distract: ['take', 'right'] },
+        { ru: 'Понятия не имею.', words: ['I', 'have', 'no', 'idea.'], distract: ['way', 'easy'] },
+        { ru: 'Эй! Что происходит?', words: ['Hey!', "What's", 'going', 'on?'], distract: ['kidding', 'right'] }
+      ]
+    },
+    {
+      id: 'm16',
+      emoji: '📱',
+      title: 'Переписка, интернет и сленг',
+      desc: 'Сокращения и дружеские фразы из чатов, YouTube и соцсетей',
+      ruleTitle: 'Как переписываться, как свой',
+      ruleHtml: `
+        <p style="margin-bottom:10px">В мессенджерах носители экономят время с помощью 3-буквенных кодов. Вот главные из них:</p>
+        <div style="background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:10px">
+          <strong>BRB</strong> = Be right back (скоро вернусь)<br>
+          <strong>BTW</strong> = By the way (кстати)<br>
+          <strong>TBH</strong> = To be honest (честно говоря)
+        </div>
+        <p>А ещё запомни <strong>My bad</strong> — «мой косяк, сорян»!</p>
+      `,
+      words: [
+        { en: 'BRB', ph: '[би-ар-би]', ru: 'Скоро вернусь (Be right back)', emoji: '⏳', hook: 'Классика чатов, игр и рабочих переписок.', exEn: 'BRB, getting coffee!', exRu: 'Щас вернусь, пойду за кофе!' },
+        { en: 'BTW', ph: '[бай зэ уэй]', ru: 'Кстати (By the way)', emoji: '💡', hook: 'Помогает мягко сменить тему в разговоре.', exEn: 'BTW, nice photo!', exRu: 'Кстати, классное фото!' },
+        { en: 'TBH', ph: '[ту би о́нэст]', ru: 'Честно говоря (To be honest)', emoji: '🤝', hook: 'Звучит в комментариях на YouTube и Reddit каждую секунду.', exEn: 'TBH, I like it.', exRu: 'Честно говоря, мне нравится.' },
+        { en: 'No worries', ph: '[но́у уо́риз]', ru: 'Не парься / без проблем', emoji: '✌️', hook: 'Живее и теплее, чем обычное «You are welcome».', exEn: 'Late? No worries!', exRu: 'Опоздал? Без проблем!' },
+        { en: 'Sounds good', ph: '[са́ундз гуд]', ru: 'Звучит отлично / договорились', emoji: '👌', hook: 'Идеальный ответ, когда тебе предложили план или время.', exEn: 'Meet at 6? Sounds good!', exRu: 'В 6? Договорились!' },
+        { en: 'My bad', ph: '[май бэд]', ru: 'Мой косяк / моя вина', emoji: '😅', hook: 'Разговорная версия «Sorry, it was my fault».', exEn: 'Oops, my bad!', exRu: 'Упс, мой косяк!' },
+        { en: 'Text me', ph: '[тэкст ми]', ru: 'Напиши мне (смс/чат)', emoji: '📲', hook: 'Вместо длинного «Send me a message» всегда говорят Text me!', exEn: 'Text me later.', exRu: 'Напиши мне позже.' },
+        { en: 'Same here', ph: '[сэйм хи́ар]', ru: 'У меня так же / жиза!', emoji: '🙌', hook: 'Короткий и крутой способ согласиться с другом.', exEn: 'Tired? Same here!', exRu: 'Устал? У меня так же!' }
+      ],
+      sentences: [
+        { ru: 'Напиши мне позже.', words: ['Text', 'me', 'later.'], distract: ['bad', 'here'] },
+        { ru: 'Честно говоря, мне нравится.', words: ['TBH,', 'I', 'like', 'it.'], distract: ['BTW', 'BRB'] },
+        { ru: 'У меня так же!', words: ['Same', 'here!'], distract: ['No', 'bad'] }
+      ]
+    }
+  ];
+
+  const MOVIE_SCENES = [
+    {
+      id: 's1',
+      tab: '😂 Комедия',
+      genre: 'Ситком • Разговор друзей',
+      title: '«Что ты вообще делаешь?»',
+      text: "What are you doing? Did you eat my pizza again?",
+      html: "<span class='sub-hl'>What are you doing?</span> <span class='sub-hl'>Did you</span> eat my pizza again?",
+      ph: "[уо́ча ду́ин? ди́джа ит май пи́ца эгэ́н?]",
+      ru: "Ты что делаешь? Ты опять съел мою пиццу?",
+      decode: "Актёры склеивают <strong>What are you</strong> в быстрое <strong>Whatcha</strong> [уо́ча], а <strong>Did you</strong> — в <strong>Didja</strong> [ди́джа]. Поэтому в кино это звучит как одно длинное слово!",
+      question: "О чём спрашивает герой?",
+      options: [
+        { text: 'Зачем он снова съел его пиццу', ok: true },
+        { text: 'Сколько стоит доставка пиццы', ok: false },
+        { text: 'Куда они пойдут ужинать', ok: false }
+      ]
+    },
+    {
+      id: 's2',
+      tab: '💥 Боевик',
+      genre: 'Экшен • Погоня',
+      title: '«Убираемся отсюда!»',
+      text: "Hold on! We gotta get out of here right now!",
+      html: "<span class='sub-hl'>Hold on!</span> We <span class='sub-hl'>gotta</span> get <span class='sub-hl'>out of</span> here right now!",
+      ph: "[хо́улд он! уи га́та гэт а́ута хи́ар райт на́у!]",
+      ru: "Держись! Нам нужно валить отсюда прямо сейчас!",
+      decode: "В экшен-сценах почти всегда говорят <strong>gotta</strong> (= got to / нужно) и <strong>outta</strong> (= out of / наружу из). Запоминаешь эти 2 связки — и понимаешь половину боевиков!",
+      question: "Что приказывает герой?",
+      options: [
+        { text: 'Держаться и срочно уходить', ok: true },
+        { text: 'Подождать такси 5 минут', ok: false },
+        { text: 'Закрыть дверь и лечь спать', ok: false }
+      ]
+    },
+    {
+      id: 's3',
+      tab: '☕ Ромком',
+      genre: 'Кафе • Свидание',
+      title: '«Позволишь мне угостить?»',
+      text: "Let me get that for you. Don't worry about it.",
+      html: "<span class='sub-hl'>Let me</span> get that for you. <span class='sub-hl'>Don't worry about it.</span>",
+      ph: "[лэ́ми гэт зэт фор ю. до́унт уо́ри эба́ут ит]",
+      ru: "Позволь мне заплатить за это. Не переживай.",
+      decode: "<strong>Let me</strong> превращается в <strong>Lemme</strong> [лэ́ми], а <strong>Don't worry about it</strong> часто сливается в единую плавную мелодию.",
+      question: "Что делает собеседник?",
+      options: [
+        { text: 'Предлагает сам оплатить заказ', ok: true },
+        { text: 'Просит вернуть ему деньги', ok: false },
+        { text: 'Говорит, что забыл кошелёк', ok: false }
+      ]
+    },
+    {
+      id: 's4',
+      tab: '🕵️ Детектив',
+      genre: 'Триллер • Загадка',
+      title: '«Я понятия не имею»',
+      text: "What's going on here? Honestly, I have no idea.",
+      html: "<span class='sub-hl'>What's going on</span> here? Honestly, <span class='sub-hl'>I have no idea.</span>",
+      ph: "[уо́тс го́уин он хи́ар? о́нэстли, ай хэв но́у айди́а]",
+      ru: "Что тут происходит? Честно говоря, понятия не имею.",
+      decode: "В слове <strong>Honestly</strong> буква <strong>H</strong> в начале спит! Оно начинается сразу со звука <strong>«о»</strong> — [о́нэстли].",
+      question: "Что отвечает герой про ситуацию?",
+      options: [
+        { text: 'Он честно не понимает, что случилось', ok: true },
+        { text: 'Он точно знает, кто виноват', ok: false },
+        { text: 'Он просит всех выйти из комнаты', ok: false }
+      ]
+    },
+    {
+      id: 's5',
+      tab: '🚀 Фантастика',
+      genre: 'Приключение • Старт',
+      title: '«Ты вообще в этом уверен?»',
+      text: "Are you kidding me? Don't you know how dangerous that is?",
+      html: "<span class='sub-hl'>Are you kidding me?</span> <span class='sub-hl'>Don't you</span> know how dangerous that is?",
+      ph: "[ар ю ки́дин ми? до́унча но́у ха́у дэ́йнджэрэс зэт из?]",
+      ru: "Ты шутишь? Разве ты не знаешь, как это опасно?",
+      decode: "Звук <strong>t</strong> + <strong>you</strong> в <strong>Don't you</strong> почти всегда даёт «ч» → <strong>Dontcha</strong> [до́унча]!",
+      question: "Какая эмоция у героя?",
+      options: [
+        { text: 'Шок и тревога из-за опасности', ok: true },
+        { text: 'Радость от подарка', ok: false },
+        { text: 'Усталость и скука', ok: false }
+      ]
+    },
+    {
+      id: 's6',
+      tab: '❤️ Драма',
+      genre: 'Разговор по душам',
+      title: '«Я уже в пути»',
+      text: "Hey, take it easy! I'm on my way, I'll be there in five.",
+      html: "Hey, <span class='sub-hl'>take it easy!</span> <span class='sub-hl'>I'm on my way</span>, I'll be there <span class='sub-hl'>in five.</span>",
+      ph: "[хэй, тэ́йк ит и́зи! айм он май уэй, айл би зэ́ар ин файв]",
+      ru: "Эй, успокойся! Я уже еду, буду через пять минут.",
+      decode: "В фильмах слово <strong>minutes</strong> часто вообще выбрасывают: просто <strong>in five</strong> = «через 5 (минут)»!",
+      question: "Когда герой прибудет на место?",
+      options: [
+        { text: 'Через 5 минут', ok: true },
+        { text: 'Завтра утром', ok: false },
+        { text: 'Он вообще не приедет', ok: false }
+      ]
+    },
+    {
+      id: 's7',
+      tab: '✈️ Поездка',
+      genre: 'Путешествие • Аэропорт',
+      title: '«Не могу найти свой билет»',
+      text: "Wait a second, I can't find my ticket! Oh, my bad, here it is.",
+      html: "Wait a second, <span class='sub-hl'>I can't find</span> my ticket! Oh, <span class='sub-hl'>my bad</span>, here it is.",
+      ph: "[уэйт э сэ́кэнд, ай кэнт файнд май ти́кит! о́у, май бэд, хи́ар ит из]",
+      ru: "Секунду, я не могу найти билет! Ой, мой косяк, вот же он.",
+      decode: "Фразу <strong>my bad</strong> («мой косяк / простите, виноват») в фильмах говорят даже чаще, чем «sorry»!",
+      question: "Что случилось у героя?",
+      options: [
+        { text: 'Думал, что потерял билет, но сразу нашёл', ok: true },
+        { text: 'Опоздал на самолёт на два часа', ok: false },
+        { text: 'Забыл дома чемодан', ok: false }
+      ]
+    },
+    {
+      id: 's8',
+      tab: '💼 Офис',
+      genre: 'Работа • Дедлайн',
+      title: '«Нам нужно поговорить»',
+      text: "Honestly, I didn't sleep at all last night. We have to finish this today.",
+      html: "Honestly, I <span class='sub-hl'>didn't</span> sleep at all last night. We <span class='sub-hl'>have to</span> finish this today.",
+      ph: "[о́нэстли, ай ди́дэнт слип эт ол ласт найт. уи хэ́фта фи́ниш зис тудэ́й]",
+      ru: "Честно, я вообще не спал прошлой ночью. Нам нужно закончить это сегодня.",
+      decode: "Обрати внимание: <strong>have to</strong> звучит слитно как <strong>hafta</strong> [хэ́фта], а <strong>at all</strong> («вообще») склеивается в <strong>a-tall</strong>!",
+      question: "Почему герой так говорит?",
+      options: [
+        { text: 'Не выспался, но дедлайн уже сегодня', ok: true },
+        { text: 'Хочет уйти в отпуск завтра', ok: false },
+        { text: 'Радуется, что вся работа готова', ok: false }
+      ]
+    },
+    {
+      id: 's9',
+      tab: '🛍️ Покупки',
+      genre: 'Магазин • Скидка',
+      title: '«Слишком дорого»',
+      text: "I really like it, but it's way too expensive. Maybe next time.",
+      html: "I really like it, but it's <span class='sub-hl'>way too expensive</span>. Maybe next time.",
+      ph: "[ай ри́ли лайк ит, бат итс уэ́й ту икспэ́нсив. мэ́йби нэкст тайм]",
+      ru: "Мне правда нравится, но это слишком дорого. Может, в следующий раз.",
+      decode: "Слово <strong>way</strong> перед <strong>too</strong> усиливает эмоцию: не просто «дорого», а «прям ОЧЕНЬ дорого»!",
+      question: "Купит ли герой вещь сейчас?",
+      options: [
+        { text: 'Нет, слишком дорого — отложит на потом', ok: true },
+        { text: 'Да, возьмёт сразу две штуки', ok: false },
+        { text: 'Он вообще не понял, что это такое', ok: false }
+      ]
+    },
+    {
+      id: 's10',
+      tab: '🌟 Финал',
+      genre: 'Поддержка • Дружба',
+      title: '«У тебя всё получится!»',
+      text: "Don't worry about the mistakes. You got this, I'm proud of you!",
+      html: "<span class='sub-hl'>Don't worry about</span> the mistakes. <span class='sub-hl'>You got this</span>, I'm proud of you!",
+      ph: "[до́унт уо́ри эба́ут зэ мистэ́йкс. ю го́т зис, айм пра́уд ов ю]",
+      ru: "Не переживай из-за ошибок. Ты справишься, я горжусь тобой!",
+      decode: "<strong>You got this!</strong> — самая крутая фраза поддержки в английском кино. Буквально «ты держишь это в руках» = «ты точно справишься!»",
+      question: "Что говорит друг?",
+      options: [
+        { text: 'Поддерживает и верит в успех', ok: true },
+        { text: 'Ругает за каждую ошибку', ok: false },
+        { text: 'Советует всё бросить', ok: false }
+      ]
+    }
+  ];
+
+  const REAL_TALK = [
+    { book: 'Want to', live: 'Wanna', ph: '[уо́на]', ru: 'хочу (сделать что-то)', ex: 'I wanna go home.' },
+    { book: 'Going to', live: 'Gonna', ph: '[го́на]', ru: 'собираюсь', ex: 'I am gonna try!' },
+    { book: 'I do not know', live: 'I dunno', ph: '[ай дано́у]', ru: 'я не знаю', ex: 'I dunno, maybe later.' },
+    { book: 'Give me', live: 'Gimme', ph: '[ги́ми]', ru: 'дай мне (дружески)', ex: 'Gimme a minute!' },
+    { book: 'Kind of', live: 'Kinda', ph: '[ка́йнда]', ru: 'типа / немного', ex: 'It is kinda cool.' },
+    { book: 'How are you doing?', live: "How's it going?", ph: '[ха́уз ит го́уин]', ru: 'Как оно? Как дела?', ex: "Hey! How's it going?" }
+  ];
+
+  const DIALOGUES = [
+    {
+      id: 'd1',
+      title: '👋 Знакомство',
+      steps: [
+        {
+          them: { en: "Hey! How's it going?", ph: '[хэй! ха́уз ит го́уин?]', ru: 'Привет! Как дела?' },
+          choices: [
+            { en: "I'm good, thanks! And you?", ph: '[айм гуд, сэнкс! энд ю?]', ru: 'Всё отлично, спасибо! А ты?', ok: true, tip: 'Идеальный, живой ответ носителя!' },
+            { en: 'The bill, please.', ph: '[зэ бил, плиз]', ru: 'Счёт, пожалуйста.', ok: false, tip: 'Это фраза для ресторана 😊' },
+            { en: 'Tomorrow.', ph: '[тумо́роу]', ru: 'Завтра.', ok: false, tip: 'Тебя спросили, как дела — лучше ответить I’m good!' }
+          ]
+        },
+        {
+          them: { en: "Pretty good! I'm Alex. Are you new here?", ph: '[при́ти гуд! айм а́лекс. ар ю нью хи́ар?]', ru: 'Неплохо! Я Алекс. Ты тут новенький?' },
+          choices: [
+            { en: 'Yes, nice to meet you!', ph: '[йес, найс ту мит ю!]', ru: 'Да, приятно познакомиться!', ok: true, tip: '«Nice to meet you» — золотая фраза при знакомстве.' },
+            { en: 'No way, coffee!', ph: '[но́у уэй, ко́фи!]', ru: 'Да ладно, кофе!', ok: false, tip: 'Звучит забавно, но не в тему.' },
+            { en: 'How much is it?', ph: '[ха́у мач из ит?]', ru: 'Сколько это стоит?', ok: false, tip: 'Так спрашивают цену в магазине.' }
+          ]
+        },
+        {
+          them: { en: 'Do you want coffee later?', ph: '[ду ю уонт ко́фи лэ́йтэр?]', ru: 'Хочешь кофе позже?' },
+          choices: [
+            { en: 'Sure! Why not?', ph: '[шур! уа́й нот?]', ru: 'Конечно! Почему бы и нет?', ok: true, tip: '«Sure! Why not?» звучит супер-естественно!' },
+            { en: 'Good night!', ph: '[гуд найт!]', ru: 'Спокойной ночи!', ok: false, tip: 'Ещё рано прощаться на ночь 😉' },
+            { en: 'I am here because.', ph: '[ай эм хи́ар бико́з]', ru: 'Я здесь потому что.', ok: false, tip: 'Фраза не закончена.' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'd2',
+      title: '☕ В кафе',
+      steps: [
+        {
+          them: { en: 'Hi! What can I get for you?', ph: '[хай! уо́т кэн ай гэт фор ю?]', ru: 'Привет! Что могу вам принести?' },
+          choices: [
+            { en: 'Can I have coffee, please?', ph: '[кэнай хэв ко́фи, плиз?]', ru: 'Можно мне кофе, пожалуйста?', ok: true, tip: 'Самый вежливый и правильный заказ!' },
+            { en: 'I go to work.', ph: '[ай го́у ту уорк]', ru: 'Я хожу на работу.', ok: false, tip: 'Бармен ждёт заказ 😉' },
+            { en: 'See you tomorrow!', ph: '[си ю тумо́роу!]', ru: 'Увидимся завтра!', ok: false, tip: 'Рано уходить, кофе ещё не заказан.' }
+          ]
+        },
+        {
+          them: { en: 'Sure! Anything else?', ph: '[шур! э́нисин элс?]', ru: 'Конечно! Что-нибудь ещё?' },
+          choices: [
+            { en: 'Water, please. How much is it?', ph: '[уо́тэр, плиз. ха́у мач из ит?]', ru: 'Воды, пожалуйста. Сколько с меня?', ok: true, tip: 'Идеально: добавил воду и сразу спросил цену!' },
+            { en: 'Never mind.', ph: '[нэ́вэр майнд]', ru: 'Забей / неважно.', ok: false, tip: 'Так говорят, когда передумали объяснять.' },
+            { en: 'Who is it?', ph: '[ху из ит?]', ru: 'Кто это?', ok: false, tip: 'Так спрашивают, когда кто-то стучит в дверь.' }
+          ]
+        },
+        {
+          them: { en: "That's 5 dollars. Here you go!", ph: '[зэтс файв до́ларз. хи́ар ю го́у!]', ru: 'С вас 5 долларов. Вот, держите!' },
+          choices: [
+            { en: 'Thanks a lot!', ph: '[сэнкс э лот!]', ru: 'Большое спасибо!', ok: true, tip: '«Here you go» + «Thanks a lot» — классика!' },
+            { en: 'Wait a minute!', ph: '[уэйт э ми́нит!]', ru: 'Подожди минутку!', ok: false, tip: 'Тебе уже отдали заказ, лучше поблагодарить.' },
+            { en: 'Why not?', ph: '[уа́й нот?]', ru: 'Почему бы и нет?', ok: false, tip: 'На «Вот, держите» отвечают «Thanks!».' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'd3',
+      title: '🆘 Просим помощь',
+      steps: [
+        {
+          them: { en: 'Yes? Do you need help?', ph: '[йес? ду ю нид хэлп?]', ru: 'Да? Тебе нужна помощь?' },
+          choices: [
+            { en: 'Yes, please! Where is the exit?', ph: '[йес, плиз! уэ́ар из зэ э́ксит?]', ru: 'Да, пожалуйста! Где выход?', ok: true, tip: 'Чётко, вежливо и понятно!' },
+            { en: 'No, delicious!', ph: '[но́у, дили́шэс!]', ru: 'Нет, вкусно!', ok: false, tip: 'Delicious — это про еду.' },
+            { en: 'Good luck!', ph: '[гуд лак!]', ru: 'Удачи!', ok: false, tip: 'Ты просишь помощь, так что лучше сказать Yes, please!' }
+          ]
+        },
+        {
+          them: { en: "Go straight and turn left — it's right there.", ph: '[го́у стрэйт энд тёрн лэфт — итс райт зэ́ар]', ru: 'Иди прямо и поверни налево — он прямо там.' },
+          choices: [
+            { en: 'Sorry, can you say it again?', ph: '[со́ри, кэн ю сэй ит эгэ́н?]', ru: 'Извини, можешь повторить?', ok: true, tip: 'Супер-полезная фраза! Не бойся просить повторить.' },
+            { en: 'The bill, please.', ph: '[зэ бил, плиз]', ru: 'Счёт, пожалуйста.', ok: false, tip: 'Не про кафе!' },
+            { en: 'I like music.', ph: '[ай лайк мью́зик]', ru: 'Мне нравится музыка.', ok: false, tip: 'Собеседник удивится 😄' }
+          ]
+        },
+        {
+          them: { en: "Sure! It's over there, next to the cafe.", ph: '[шур! итс о́увэр зэ́ар, нэкст ту зэ кафэ́]', ru: 'Конечно! Вон там, рядом с кафе.' },
+          choices: [
+            { en: 'Oh, got it! Thanks!', ph: '[о́у, го́т ит! сэнкс!]', ru: 'А, понял! Спасибо!', ok: true, tip: '«Got it! Thanks!» — звучит как настоящий носитель!' },
+            { en: 'How much?', ph: '[ха́у мач?]', ru: 'Сколько стоит?', ok: false, tip: 'Тебе уже подсказали дорогу бесплатно.' },
+            { en: 'I am ready.', ph: '[ай эм рэ́ди]', ru: 'Я готов.', ok: false, tip: 'Лучше сказать Got it! Thanks!' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'd4',
+      title: '🛍️ В магазине',
+      steps: [
+        {
+          them: { en: 'Hi! Can I help you find anything?', ph: '[хай! кэн ай хэлп ю файнд э́нисин?]', ru: 'Привет! Помочь вам что-нибудь найти?' },
+          choices: [
+            { en: 'Yes, what size is this?', ph: '[йес, уо́т сайз из зис?]', ru: 'Да, какой это размер?', ok: true, tip: 'Отлично! Короткий и естественный вопрос.' },
+            { en: 'I went home yesterday.', ph: '[ай уэнт хо́ум йе́стэрдэй]', ru: 'Я пошёл домой вчера.', ok: false, tip: 'Продавец спрашивает про покупку 😉' },
+            { en: 'See you tomorrow!', ph: '[си ю тумо́роу!]', ru: 'Увидимся завтра!', ok: false, tip: 'Ты только зашёл в магазин.' }
+          ]
+        },
+        {
+          them: { en: "That's a medium. Would you like to try it on?", ph: '[зэтс э ми́диэм. вуд ю лайк ту трай ит он?]', ru: 'Это размер M. Хотите примерить?' },
+          choices: [
+            { en: 'Sure! Can I try this on?', ph: '[шур! кэнай трай зис он?]', ru: 'Конечно! Можно примерить?', ok: true, tip: '«Try on» — идеальная фраза для примерочной!' },
+            { en: 'Too expensive, thanks.', ph: '[ту икспэ́нсив, сэнкс]', ru: 'Слишком дорого, спасибо.', ok: false, tip: 'Ты ещё даже не спросил цену!' },
+            { en: 'BRB!', ph: '[би-ар-би]', ru: 'Скоро вернусь!', ok: false, tip: 'Это сокращение для чатов, вслух не говорят 😉' }
+          ]
+        },
+        {
+          them: { en: 'Cash or card?', ph: '[кэш ор кард?]', ru: 'Наличными или картой?' },
+          choices: [
+            { en: 'By card, please. Can I get a receipt?', ph: '[бай кард, плиз. кэнай гэт э риси́т?]', ru: 'Картой, пожалуйста. Можно чек?', ok: true, tip: 'Браво! Даже про чек (receipt) спросил правильно!' },
+            { en: 'Go straight ahead.', ph: '[го́у стрэйт эхэ́д]', ru: 'Идите прямо вперёд.', ok: false, tip: 'Это подсказка дороги.' },
+            { en: 'Same here!', ph: '[сэйм хи́ар]', ru: 'У меня так же!', ok: false, tip: 'На «Cash or card?» нужно выбрать способ оплаты.' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'd5',
+      title: '🚕 Такси и дорога',
+      steps: [
+        {
+          them: { en: 'Where to, friend?', ph: '[уэ́ар ту, фрэнд?]', ru: 'Куда едем, друг?' },
+          choices: [
+            { en: 'To the airport, please.', ph: '[ту зэ э́арпорт, плиз]', ru: 'В аэропорт, пожалуйста.', ok: true, tip: 'Чётко и вежливо — водитель сразу понял!' },
+            { en: 'Nothing special.', ph: '[на́син спэ́шл]', ru: 'Ничего особенного.', ok: false, tip: 'Нужно назвать место назначения!' },
+            { en: 'I am happy.', ph: '[ай эм хэ́пи]', ru: 'Я счастлив.', ok: false, tip: 'Хорошо, но куда ехать?' }
+          ]
+        },
+        {
+          them: { en: 'Got it! Should I turn left here?', ph: '[го́т ит! шуд ай тёрн лэфт хи́ар?]', ru: 'Понял! Мне повернуть здесь налево?' },
+          choices: [
+            { en: 'No, go straight and turn right.', ph: '[но́у, го́у стрэйт энд тёрн райт]', ru: 'Нет, прямо и поверни направо.', ok: true, tip: 'Идеально! Используешь straight и turn right.' },
+            { en: 'Yes, very delicious.', ph: '[йес, вэ́ри дили́шэс]', ru: 'Да, очень вкусно.', ok: false, tip: 'Delicious — это про еду.' },
+            { en: 'My bad!', ph: '[май бэд]', ru: 'Мой косяк!', ok: false, tip: 'Лучше просто сказать маршрут.' }
+          ]
+        },
+        {
+          them: { en: 'We are here! That is twenty bucks.', ph: '[уи ар хи́ар! зэт из туэ́нти бакс]', ru: 'Мы приехали! С вас 20 баксов.' },
+          choices: [
+            { en: 'Here you go! Thanks a lot.', ph: '[хи́ар ю го́у! сэнкс э лот]', ru: 'Вот, держите! Большое спасибо.', ok: true, tip: 'Настоящая разговорная классика!' },
+            { en: 'Are you kidding me?', ph: '[ар ю ки́дин ми]', ru: 'Ты издеваешься?', ok: false, tip: 'Немного агрессивно, если цена нормальная 😄' },
+            { en: 'Never mind.', ph: '[нэ́вэр майнд]', ru: 'Забей.', ok: false, tip: 'Лучше поблагодарить и оплатить!' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'd6',
+      title: '📱 Чат с другом',
+      steps: [
+        {
+          them: { en: 'Hey! Are you free tonight?', ph: '[хэй! ар ю фри туна́йт?]', ru: 'Привет! Ты свободен сегодня вечером?' },
+          choices: [
+            { en: 'TBH, I am a bit tired. Maybe tomorrow?', ph: '[ту би о́нэст, ай эм э бит та́йэрд. мэ́йби тумо́роу?]', ru: 'Честно говоря, я немного устал. Может, завтра?', ok: true, tip: 'Живой и вежливый ответ настоящего носителя!' },
+            { en: 'One ticket, please.', ph: '[уан ти́кит, плиз]', ru: 'Один билет, пожалуйста.', ok: false, tip: 'Это для кассы вокзала.' },
+            { en: 'Where is the station?', ph: '[уэ́ар из зэ стэ́йшн]', ru: 'Где станция?', ok: false, tip: 'Друг спросил про планы на вечер!' }
+          ]
+        },
+        {
+          them: { en: 'No worries! Same here. Text me tomorrow!', ph: '[но́у уо́риз! сэйм хи́ар. тэкст ми тумо́роу!]', ru: 'Без проблем! У меня так же. Напиши завтра!' },
+          choices: [
+            { en: 'Sounds good! Take it easy.', ph: '[са́ундз гуд! тэ́йк ит и́зи]', ru: 'Договорились! Хорошо отдохнуть.', ok: true, tip: 'Просто 10/10! Звучит как переписка двух друзей из США.' },
+            { en: 'The bill, please.', ph: '[зэ бил, плиз]', ru: 'Счёт, пожалуйста.', ok: false, tip: 'Не про кафе!' },
+            { en: 'I did it.', ph: '[ай дид ит]', ru: 'Я сделал это.', ok: false, tip: 'Не в тему переписки.' }
+          ]
+        }
+      ]
+    }
+  ];
+
+  const BADGES = [
+    { id: 'first', icon: '🌱', title: 'Первый шаг', check: s => s.completed.length >= 1 },
+    { id: 'streak3', icon: '🔥', title: '3 дня подряд', check: s => s.streak >= 3 },
+    { id: 'xp100', icon: '⚡', title: '100 XP', check: s => s.xp >= 100 },
+    { id: 'gamer', icon: '🏎️', title: 'Спринтер (50+)', check: s => s.gameBest >= 50 },
+    { id: 'half', icon: '🎯', title: 'Полпути', check: s => s.completed.length >= 8 },
+    { id: 'all', icon: '👑', title: 'База пройдена!', check: s => s.completed.length >= MODULES.length }
+  ];
+
+  const PATTERNS = [
+    { letters: 'sh', sound: '[ш]', word: 'Shop', ru: 'магазин' },
+    { letters: 'ch', sound: '[ч]', word: 'Chat', ru: 'чат' },
+    { letters: 'oo', sound: '[у]', word: 'Cool', ru: 'крутой' },
+    { letters: 'ee', sound: '[и:]', word: 'See', ru: 'видеть' },
+    { letters: 'th', sound: '[с/з]', word: 'Thanks', ru: 'спасибо' },
+    { letters: 'ea', sound: '[и:]', word: 'Tea', ru: 'чай' }
+  ];
+
+  const COGNATES = [
+    { en: 'Park', ru: 'парк', emoji: '🌳' },
+    { en: 'Stop', ru: 'стоп', emoji: '🛑' },
+    { en: 'Start', ru: 'старт', emoji: '▶️' },
+    { en: 'Film', ru: 'фильм', emoji: '🎬' },
+    { en: 'Music', ru: 'музыка', emoji: '🎵' },
+    { en: 'Sport', ru: 'спорт', emoji: '⚽' },
+    { en: 'Plan', ru: 'план', emoji: '📝' },
+    { en: 'Internet', ru: 'интернет', emoji: '🌐' }
+  ];
+
+  const BUILDER = {
+    subj: [
+      { en: 'I', ru: 'Я' },
+      { en: 'You', ru: 'Ты' },
+      { en: 'We', ru: 'Мы' }
+    ],
+    verb: [
+      { en: 'want', ru: 'хочу/хотим' },
+      { en: 'like', ru: 'люблю/любим' },
+      { en: 'need', ru: 'нужен/нужно' }
+    ],
+    obj: [
+      { en: 'coffee', ru: 'кофе' },
+      { en: 'music', ru: 'музыка' },
+      { en: 'help', ru: 'помощь' },
+      { en: 'tea', ru: 'чай' }
+    ]
+  };
+
+  // ---------- STORAGE & STATE ----------
+  const STORAGE_KEY = 'englishspark_v1';
+  const defaultState = {
+    xp: 0,
+    dailyXp: 0,
+    lastDate: '',
+    streak: 0,
+    weekLog: [],
+    completed: [],
+    mastered: [],
+    seenWords: [],
+    missedWords: [],
+    gameBest: 0,
+    sound: true,
+    theme: 'light'
+  };
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, defaultState, parsed);
+      }
+    } catch (e) {}
+    return Object.assign({}, defaultState);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  let state = loadState();
+  // Daily reset check
+  const today = todayStr();
+  if (state.lastDate && state.lastDate !== today) {
+    state.dailyXp = 0;
+  }
+
+  // ---------- AUDIO (Web Audio API + Speech Synthesis) ----------
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(type) {
+    if (!state.sound) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'ok') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } else if (type === 'bad') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(140, now + 0.18);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } else if (type === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.frequency.setValueAtTime(f, now + i * 0.09);
+          g.gain.setValueAtTime(0.12, now + i * 0.09);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+          o.start(now + i * 0.09);
+          o.stop(now + i * 0.09 + 0.36);
+        });
+      }
+    } catch (e) {}
+  }
+
+  function speak(text, slow, rateOverride) {
+    try {
+      if (!('speechSynthesis' in window)) {
+        toast('Озвучка не поддерживается этим браузером');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = rateOverride ? rateOverride : (slow ? 0.68 : 0.95);
+      u.pitch = 1.02;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  // ---------- CONFETTI ----------
+  function fireConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#5b5ce6', '#10b981', '#f59e0b', '#f43f5e', '#9b5de5', '#ffd166'];
+    const particles = [];
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: canvas.width / 2,
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 12,
+        vy: Math.random() * -11 - 3,
+        size: Math.random() * 7 + 4,
+        color: colors[i % colors.length],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12,
+        life: 90 + Math.random() * 40
+      });
+    }
+    let frame = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      particles.forEach(p => {
+        if (p.life <= 0) return;
+        alive = true;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32;
+        p.rot += p.vrot;
+        p.life--;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.globalAlpha = Math.max(0, p.life / 120);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      frame++;
+      if (alive && frame < 160) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    tick();
+  }
+
+  // ---------- HELPERS ----------
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function getLevel(xp) {
+    if (xp < 60) return { lvl: 1, title: 'Новичок' };
+    if (xp < 150) return { lvl: 2, title: 'Первые шаги' };
+    if (xp < 300) return { lvl: 3, title: 'Уверенный старт' };
+    if (xp < 500) return { lvl: 4, title: 'Свой в доску' };
+    return { lvl: 5, title: 'Разговорный профи' };
+  }
+
+  function addXp(amount) {
+    const d = todayStr();
+    if (state.lastDate !== d) {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yStr = yesterday.getFullYear() + '-' + String(yesterday.getMonth() + 1).padStart(2, '0') + '-' + String(yesterday.getDate()).padStart(2, '0');
+      if (state.lastDate === yStr) {
+        state.streak += 1;
+      } else {
+        state.streak = 1;
+      }
+      state.dailyXp = 0;
+      state.lastDate = d;
+    }
+    if (!state.weekLog.includes(d)) {
+      state.weekLog.push(d);
+    }
+    state.xp += amount;
+    state.dailyXp += amount;
+    saveState();
+    updateHud();
+  }
+
+  function markWordMissed(en) {
+    if (!state.missedWords.includes(en)) {
+      state.missedWords.push(en);
+      saveState();
+    }
+  }
+  function clearWordMissed(en) {
+    if (state.missedWords.includes(en)) {
+      state.missedWords = state.missedWords.filter(x => x !== en);
+      saveState();
+    }
+  }
+
+  function markWordSeen(en) {
+    if (!state.seenWords.includes(en)) {
+      state.seenWords.push(en);
+      saveState();
+    }
+  }
+
+  function getAllWords() {
+    const list = [];
+    MODULES.forEach(m => {
+      m.words.forEach(w => list.push(Object.assign({ modId: m.id, modTitle: m.title }, w)));
+    });
+    return list;
+  }
+
+  // ---------- NAVIGATION ----------
+  function showView(name) {
+    if (name !== 'game') stopGame();
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const target = document.getElementById('view-' + name);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('.nav-tab, .bnav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === name);
+    });
+
+    if (name === 'home') renderHome();
+    if (name === 'vocab') renderVocab();
+    if (name === 'game') updateGameBest();
+    if (name === 'dialogues') renderDialogues();
+    if (name === 'movies') renderMovies();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => showView(btn.dataset.view));
+  });
+  document.querySelectorAll('[data-goto]').forEach(btn => {
+    btn.addEventListener('click', () => showView(btn.dataset.goto));
+  });
+
+  // Theme & Sound
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('btn-theme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+  }
+  document.getElementById('btn-theme').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveState();
+  });
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    state.sound = !state.sound;
+    document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+    saveState();
+    toast(state.sound ? 'Звуки включены' : 'Звуки выключены');
+  });
+
+  // ---------- HUD & HOME ----------
+  function updateHud() {
+    document.getElementById('hud-streak').textContent = state.streak;
+    document.getElementById('hud-xp').textContent = state.xp;
+    const lv = getLevel(state.xp);
+    document.getElementById('hero-level').textContent = `Ур. ${lv.lvl} • ${lv.title}`;
+    const goal = 50;
+    const pct = Math.min(100, Math.round((state.dailyXp / goal) * 100));
+    document.getElementById('daily-xp-text').textContent = `${state.dailyXp} / ${goal} XP`;
+    document.getElementById('daily-xp-bar').style.width = pct + '%';
+
+    // Reset button visibility
+    document.getElementById('btn-reset-progress').style.display = state.xp > 0 ? 'inline-flex' : 'none';
+  }
+
+  function renderHome() {
+    updateHud();
+
+    // Last 7 days dots
+    const weekEl = document.getElementById('week-dots');
+    weekEl.innerHTML = '<span style="opacity:0.85;margin-right:4px">7 дней:</span>';
+    const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const s = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const done = state.weekLog.includes(s);
+      const dot = document.createElement('span');
+      dot.className = 'day-dot' + (done ? ' done' : '');
+      dot.textContent = dayNames[d.getDay()];
+      weekEl.appendChild(dot);
+    }
+
+    // Badges
+    const badgesEl = document.getElementById('badges-strip');
+    badgesEl.innerHTML = '';
+    BADGES.forEach(b => {
+      const unlocked = b.check(state);
+      const el = document.createElement('div');
+      el.className = 'badge-chip' + (unlocked ? ' unlocked' : '');
+      el.innerHTML = `<span>${b.icon}</span><span>${b.title}</span>`;
+      badgesEl.appendChild(el);
+    });
+
+    // Smart Review Banner
+    const srSlot = document.getElementById('smart-review-slot');
+    const weakCount = state.missedWords.length;
+    if (weakCount > 0) {
+      srSlot.innerHTML = `
+        <div class="review-banner">
+          <div>
+            <div style="font-weight:800;font-size:15px">🎯 Повторение дня: ${weakCount} ${weakCount === 1 ? 'слово' : 'слов(а)'}</div>
+            <div style="font-size:13px;color:var(--text-muted)">Короткая разминка по словам, где были ошибки — закрепляет надолго!</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-home-drill">Повторить →</button>
+        </div>
+      `;
+      document.getElementById('btn-home-drill').addEventListener('click', startWeakDrill);
+    } else if (state.seenWords.length >= 6) {
+      srSlot.innerHTML = `
+        <div class="review-banner" style="border-color:var(--success)">
+          <div>
+            <div style="font-weight:800;font-size:15px">⚡ Быстрая разминка (2 минуты)</div>
+            <div style="font-size:13px;color:var(--text-muted)">Проверь себя по уже открытым словам, чтобы не забывались.</div>
+          </div>
+          <button class="btn btn-success btn-sm" id="btn-home-drill">Начать →</button>
+        </div>
+      `;
+      document.getElementById('btn-home-drill').addEventListener('click', startWeakDrill);
+    } else {
+      srSlot.innerHTML = '';
+    }
+
+    // Modules grouped into 3 clear learning stages
+    const grid = document.getElementById('module-grid');
+    grid.innerHTML = '';
+    grid.style.display = 'block';
+
+    const stages = [
+      { title: 'Этап 1 • Старт с нуля', sub: 'Первые фразы, вопросы, кафе и реакции — чтобы заговорить сразу', from: 0, to: 6 },
+      { title: 'Этап 2 • Строим речь уверенно', sub: 'Связки, отрицания, живое прошлое, числа и описания', from: 6, to: 12 },
+      { title: 'Этап 3 • Реальная жизнь и кино', sub: 'Город, покупки, сериалы, переписка и живой сленг', from: 12, to: MODULES.length }
+    ];
+
+    const firstUnfinishedIdx = MODULES.findIndex(m => !state.completed.includes(m.id));
+
+    stages.forEach(st => {
+      const slice = MODULES.slice(st.from, st.to);
+      const doneInStage = slice.filter(m => state.completed.includes(m.id)).length;
+      const block = document.createElement('div');
+      block.className = 'stage-block';
+      block.innerHTML = `
+        <div class="stage-head">
+          <div>
+            <div class="stage-title">${st.title}</div>
+            <div class="stage-sub">${st.sub}</div>
+          </div>
+          <span class="stage-pill">${doneInStage}/${slice.length}</span>
+        </div>
+        <div class="module-grid"></div>
+      `;
+      const innerGrid = block.querySelector('.module-grid');
+
+      slice.forEach((m, offset) => {
+        const idx = st.from + offset;
+        const isDone = state.completed.includes(m.id);
+        const isNext = idx === firstUnfinishedIdx;
+        const card = document.createElement('div');
+        card.className = 'module-card' + (isDone ? ' completed' : '') + (isNext ? ' next-up' : '');
+        card.innerHTML = `
+          ${isNext ? '<span class="next-badge">👉 Следующий урок</span>' : ''}
+          <div class="module-top">
+            <div class="module-emoji">${m.emoji}</div>
+            <div class="module-meta">
+              <div class="module-num">Урок ${idx + 1} • ${m.words.length} слов</div>
+              <div class="module-title">${m.title}</div>
+            </div>
+          </div>
+          <div class="module-desc">${m.desc}</div>
+          ${isDone ? '<div class="module-status"><span>✅ Пройдено! Можно повторить</span><span>+XP</span></div>' : ''}
+          <div class="module-actions">
+            <button class="btn btn-primary btn-sm" style="flex:1" data-start="${m.id}">${isDone ? 'Повторить' : 'Начать урок'}</button>
+            <button class="btn btn-soft btn-sm" data-rule="${m.id}">💡 Суть</button>
+          </div>
+        `;
+        innerGrid.appendChild(card);
+      });
+
+      grid.appendChild(block);
+    });
+
+    grid.querySelectorAll('[data-start]').forEach(btn => {
+      btn.addEventListener('click', () => startLesson(btn.dataset.start));
+    });
+    grid.querySelectorAll('[data-rule]').forEach(btn => {
+      btn.addEventListener('click', () => openRuleModal(btn.dataset.rule));
+    });
+  }
+
+  document.getElementById('btn-reset-progress').addEventListener('click', () => {
+    const modal = document.getElementById('rule-modal');
+    document.getElementById('modal-title-text').textContent = 'Сбросить прогресс?';
+    document.getElementById('modal-body-content').innerHTML = '<p>Все очки XP, серия дней и пройденные уроки обнулятся. Начнём с чистого листа?</p>';
+    const btn = document.getElementById('btn-modal-start');
+    btn.textContent = 'Да, сбросить';
+    btn.className = 'btn btn-danger btn-full';
+    btn.onclick = () => {
+      const keepTheme = state.theme;
+      const keepSound = state.sound;
+      state = Object.assign({}, defaultState, { theme: keepTheme, sound: keepSound });
+      saveState();
+      closeModal();
+      renderHome();
+      toast('Прогресс сброшен');
+    };
+    modal.classList.add('open');
+  });
+
+  // ---------- RULE MODAL ----------
+  function openRuleModal(modId) {
+    const m = MODULES.find(x => x.id === modId);
+    if (!m) return;
+    document.getElementById('modal-title-text').textContent = '💡 ' + m.ruleTitle;
+    document.getElementById('modal-body-content').innerHTML = m.ruleHtml;
+    const btn = document.getElementById('btn-modal-start');
+    btn.textContent = 'Понятно! Начать урок →';
+    btn.className = 'btn btn-primary btn-full';
+    btn.onclick = () => {
+      closeModal();
+      startLesson(modId);
+    };
+    document.getElementById('rule-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('rule-modal').classList.remove('open');
+  }
+  document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+  document.getElementById('rule-modal').addEventListener('click', e => {
+    if (e.target.id === 'rule-modal') closeModal();
+  });
+
+  // ---------- LESSON ENGINE ----------
+  let lesson = null;
+
+  function startWeakDrill() {
+    const allWords = getAllWords();
+    let pool = [];
+    if (state.missedWords.length > 0) {
+      pool = allWords.filter(w => state.missedWords.includes(w.en));
+    } else {
+      pool = allWords.filter(w => state.seenWords.includes(w.en) && !state.mastered.includes(w.en));
+    }
+    if (pool.length === 0) {
+      pool = shuffle(allWords).slice(0, 6);
+    }
+    const chosen = shuffle(pool).slice(0, 8);
+    const queue = chosen.map((w, idx) => ({ kind: idx % 2 === 0 ? 'choice' : 'listen', word: w }));
+    lesson = {
+      mod: { id: 'drill', title: 'Быстрый повтор', words: chosen },
+      queue,
+      total: queue.length,
+      doneCount: 0,
+      mistakes: 0,
+      allWords,
+      isDrill: true
+    };
+    showView('lesson');
+    renderLessonTask();
+  }
+
+  function startLesson(modId) {
+    const mod = MODULES.find(m => m.id === modId);
+    if (!mod) return;
+    const allWords = getAllWords();
+    const queue = [];
+
+    // 1. Introduce 4 key words first
+    const introWords = mod.words.slice(0, 4);
+    introWords.forEach(w => queue.push({ kind: 'intro', word: w }));
+
+    // 2. Quiz those 4 words
+    shuffle(introWords).forEach((w, idx) => {
+      queue.push({ kind: idx % 2 === 0 ? 'choice' : 'listen', word: w });
+    });
+
+    // 3. Introduce remaining 4 words
+    const moreWords = mod.words.slice(4);
+    moreWords.forEach(w => queue.push({ kind: 'intro', word: w }));
+
+    // 4. Quiz remaining words
+    shuffle(moreWords).forEach((w, idx) => {
+      queue.push({ kind: idx % 2 === 0 ? 'choice' : 'listen', word: w });
+    });
+
+    // 5. Sentence builders
+    mod.sentences.forEach(s => queue.push({ kind: 'build', sentence: s }));
+
+    lesson = {
+      mod,
+      queue,
+      total: queue.length,
+      doneCount: 0,
+      mistakes: 0,
+      allWords
+    };
+    showView('lesson');
+    renderLessonTask();
+  }
+
+  document.getElementById('btn-exit-lesson').addEventListener('click', () => {
+    lesson = null;
+    showView('home');
+  });
+
+  function renderLessonTask() {
+    if (!lesson || lesson.queue.length === 0) {
+      finishLesson();
+      return;
+    }
+    const pct = Math.round((lesson.doneCount / lesson.total) * 100);
+    document.getElementById('lesson-bar').style.width = pct + '%';
+    document.getElementById('lesson-counter').textContent = `${Math.min(lesson.doneCount + 1, lesson.total)}/${lesson.total}`;
+
+    const task = lesson.queue[0];
+    const stage = document.getElementById('lesson-stage');
+
+    if (task.kind === 'intro') {
+      const w = task.word;
+      markWordSeen(w.en);
+      stage.innerHTML = `
+        <div class="lesson-card">
+          <span class="task-type-pill">✨ Новое слово</span>
+          <div class="word-showcase">
+            <div class="word-big-emoji">${w.emoji}</div>
+            <div class="word-en">${w.en}</div>
+            <div class="word-phonetic">Читается примерно: ${w.ph}</div>
+            <div class="word-ru">${w.ru}</div>
+            <div class="audio-controls">
+              <button class="btn btn-primary btn-sm" id="t-speak">🔊 Послушать</button>
+              <button class="btn btn-soft btn-sm" id="t-slow">🐢 Медленно</button>
+              <button class="btn btn-soft btn-sm" id="t-shadow">🔁 Эхо ×3</button>
+            </div>
+          </div>
+          <div class="hook-box"><strong>🧠 Как легко запомнить:</strong> ${w.hook}</div>
+          <div class="example-box">
+            <div>
+              <div style="font-weight:800;font-size:15px">${w.exEn}</div>
+              <div style="font-size:13px;color:var(--text-muted)">${w.exRu}</div>
+            </div>
+            <button class="icon-btn" id="t-speak-ex" title="Послушать пример">🔊</button>
+          </div>
+          <button class="btn btn-primary btn-full" id="t-next">Запомнил! Дальше →</button>
+        </div>
+      `;
+      document.getElementById('t-speak').addEventListener('click', () => speak(w.en, false));
+      document.getElementById('t-slow').addEventListener('click', () => speak(w.en, true));
+      document.getElementById('t-shadow').addEventListener('click', () => {
+        toast('Повторяй вслух за диктором! (3 раза)');
+        speak(w.en, true);
+        setTimeout(() => speak(w.en, false), 1900);
+        setTimeout(() => speak(w.en, false), 3700);
+      });
+      document.getElementById('t-speak-ex').addEventListener('click', () => speak(w.exEn, false));
+      document.getElementById('t-next').addEventListener('click', () => {
+        lesson.queue.shift();
+        lesson.doneCount++;
+        renderLessonTask();
+      });
+      return;
+    }
+
+    if (task.kind === 'choice' || task.kind === 'listen') {
+      const w = task.word;
+      const distractors = shuffle(lesson.allWords.filter(x => x.en !== w.en)).slice(0, 3);
+      const options = shuffle([w, ...distractors]);
+      const isListen = task.kind === 'listen';
+
+      stage.innerHTML = `
+        <div class="lesson-card" id="task-card">
+          <span class="task-type-pill">${isListen ? '🎧 Угадай на слух' : '🎯 Выбери перевод'}</span>
+          <div class="task-prompt">${isListen ? 'Нажми на кнопку, послушай и выбери смысл:' : 'Как переводится это выражение?'}</div>
+          <div class="word-showcase" style="padding:18px 14px">
+            ${isListen ? `
+              <div class="audio-controls" style="margin-top:0">
+                <button class="btn btn-primary" id="t-speak" style="font-size:16px;padding:12px 22px">🔊 Послушать слово</button>
+                <button class="btn btn-soft btn-sm" id="t-slow">🐢 Медленно</button>
+              </div>
+            ` : `
+              <div class="word-en" style="font-size:28px">${w.en}</div>
+              <div class="word-phonetic">${w.ph}</div>
+              <div class="audio-controls">
+                <button class="btn btn-soft btn-sm" id="t-speak">🔊 Озвучить</button>
+              </div>
+            `}
+          </div>
+          <div class="options-grid" id="t-options"></div>
+          <div class="feedback" id="t-feedback">
+            <div class="feedback-title" id="t-fb-title"></div>
+            <div class="feedback-body" id="t-fb-body"></div>
+          </div>
+          <button class="btn btn-primary btn-full" id="t-continue" style="display:none;margin-top:14px">Дальше →</button>
+        </div>
+      `;
+
+      document.getElementById('t-speak').addEventListener('click', () => speak(w.en, false));
+      const slowBtn = document.getElementById('t-slow');
+      if (slowBtn) slowBtn.addEventListener('click', () => speak(w.en, true));
+
+      if (isListen) setTimeout(() => speak(w.en, false), 220);
+
+      const optsEl = document.getElementById('t-options');
+      let answered = false;
+
+      options.forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'option-btn';
+        b.innerHTML = `<span>${opt.emoji} ${opt.ru}</span>`;
+        b.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+          const ok = opt.en === w.en;
+          optsEl.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+          const fb = document.getElementById('t-feedback');
+          const fbT = document.getElementById('t-fb-title');
+          const fbB = document.getElementById('t-fb-body');
+          fb.classList.add('show', ok ? 'ok' : 'bad');
+
+          if (ok) {
+            b.classList.add('correct');
+            playTone('ok');
+            fbT.textContent = '✅ Точно в цель!';
+            fbB.textContent = `${w.en} ${w.ph} — ${w.ru}`;
+            addXp(5);
+            clearWordMissed(w.en);
+            lesson.queue.shift();
+            lesson.doneCount++;
+          } else {
+            b.classList.add('wrong');
+            playTone('bad');
+            document.getElementById('task-card').classList.add('shake');
+            lesson.mistakes++;
+            markWordMissed(w.en);
+            fbT.textContent = '💡 Почти! Запомним сейчас:';
+            fbB.innerHTML = `<strong>${w.en}</strong> ${w.ph} — это <strong>${w.ru}</strong>. (${w.hook}) Вернёмся к этому слову в конце урока.`;
+            // Highlight right answer
+            const rightIdx = options.findIndex(x => x.en === w.en);
+            if (optsEl.children[rightIdx]) optsEl.children[rightIdx].classList.add('correct');
+            // Re-queue task to end so user learns it without losing lives
+            const failed = lesson.queue.shift();
+            lesson.queue.push(failed);
+            lesson.total++;
+            lesson.doneCount++;
+          }
+          document.getElementById('t-continue').style.display = 'inline-flex';
+        });
+        optsEl.appendChild(b);
+      });
+
+      document.getElementById('t-continue').addEventListener('click', renderLessonTask);
+      return;
+    }
+
+    if (task.kind === 'build') {
+      const s = task.sentence;
+      const bank = shuffle([...s.words, ...s.distract]);
+      let picked = [];
+
+      stage.innerHTML = `
+        <div class="lesson-card" id="task-card">
+          <span class="task-type-pill">🧩 Собери фразу</span>
+          <div class="task-prompt">«${s.ru}»</div>
+          <div class="answer-zone" id="b-zone"><span style="color:var(--text-muted);font-size:13px">Нажимай на слова ниже...</span></div>
+          <div class="word-bank" id="b-bank"></div>
+          <div class="feedback" id="t-feedback">
+            <div class="feedback-title" id="t-fb-title"></div>
+            <div class="feedback-body" id="t-fb-body"></div>
+          </div>
+          <button class="btn btn-primary btn-full" id="t-check" disabled>Проверить</button>
+          <button class="btn btn-primary btn-full" id="t-continue" style="display:none;margin-top:10px">Дальше →</button>
+        </div>
+      `;
+
+      const zone = document.getElementById('b-zone');
+      const bankEl = document.getElementById('b-bank');
+      const checkBtn = document.getElementById('t-check');
+
+      function renderBuilderState() {
+        zone.innerHTML = '';
+        if (picked.length === 0) {
+          zone.innerHTML = '<span style="color:var(--text-muted);font-size:13px">Нажимай на слова ниже...</span>';
+        } else {
+          picked.forEach((item, pos) => {
+            const chip = document.createElement('button');
+            chip.className = 'word-chip placed';
+            chip.textContent = item.text;
+            chip.addEventListener('click', () => {
+              picked.splice(pos, 1);
+              renderBuilderState();
+            });
+            zone.appendChild(chip);
+          });
+        }
+        bankEl.querySelectorAll('.word-chip').forEach((chip, i) => {
+          const isUsed = picked.some(p => p.idx === i);
+          chip.classList.toggle('used', isUsed);
+        });
+        checkBtn.disabled = picked.length === 0;
+      }
+
+      bank.forEach((word, i) => {
+        const chip = document.createElement('button');
+        chip.className = 'word-chip';
+        chip.textContent = word;
+        chip.addEventListener('click', () => {
+          picked.push({ idx: i, text: word });
+          renderBuilderState();
+        });
+        bankEl.appendChild(chip);
+      });
+
+      checkBtn.addEventListener('click', () => {
+        const userAns = picked.map(p => p.text).join(' ');
+        const target = s.words.join(' ');
+        const ok = userAns === target;
+        const fb = document.getElementById('t-feedback');
+        fb.classList.add('show', ok ? 'ok' : 'bad');
+        checkBtn.style.display = 'none';
+        bankEl.style.pointerEvents = 'none';
+
+        if (ok) {
+          playTone('ok');
+          speak(target, false);
+          document.getElementById('t-fb-title').textContent = '🔥 Идеально!';
+          document.getElementById('t-fb-body').textContent = target;
+          addXp(10);
+          lesson.queue.shift();
+          lesson.doneCount++;
+        } else {
+          playTone('bad');
+          lesson.mistakes++;
+          document.getElementById('t-fb-title').textContent = 'Не совсем так — правильный порядок:';
+          document.getElementById('t-fb-body').textContent = target;
+          const failed = lesson.queue.shift();
+          lesson.queue.push(failed);
+          lesson.total++;
+          lesson.doneCount++;
+        }
+        document.getElementById('t-continue').style.display = 'inline-flex';
+      });
+
+      document.getElementById('t-continue').addEventListener('click', renderLessonTask);
+    }
+  }
+
+  function finishLesson() {
+    document.getElementById('lesson-bar').style.width = '100%';
+    if (!lesson.isDrill && !state.completed.includes(lesson.mod.id)) {
+      state.completed.push(lesson.mod.id);
+    }
+    const bonus = 25;
+    addXp(bonus);
+    playTone('win');
+    fireConfetti();
+
+    const stage = document.getElementById('lesson-stage');
+    stage.innerHTML = `
+      <div class="lesson-card complete-card">
+        <div class="complete-emoji">🏆</div>
+        <h2 style="font-size:26px;font-weight:900;margin-bottom:6px">Урок пройден!</h2>
+        <p style="color:var(--text-muted);font-size:15px">Ты разобрал тему «${lesson.mod.title}». Так держать — маленькие шаги каждый день творят чудеса!</p>
+        <div class="complete-stats">
+          <div class="c-stat"><strong>+${bonus} XP</strong><span>Бонус за урок</span></div>
+          <div class="c-stat"><strong>${lesson.mod.words.length}</strong><span>Новых фраз</span></div>
+          <div class="c-stat"><strong>🔥 ${state.streak}</strong><span>Серия дней</span></div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btn-after-home">На карту пути →</button>
+          <button class="btn btn-soft" id="btn-after-game">Сыграть в Молнию ⚡</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('btn-after-home').addEventListener('click', () => showView('home'));
+    document.getElementById('btn-after-game').addEventListener('click', () => showView('game'));
+  }
+
+  // ---------- SPEED GAME (60s) ----------
+  let gameTimerId = null;
+  let gameState = null;
+
+  function updateGameBest() {
+    document.getElementById('game-best').textContent = state.gameBest;
+  }
+
+  function stopGame() {
+    clearInterval(gameTimerId);
+    gameTimerId = null;
+  }
+
+  function startGame() {
+    stopGame();
+    gameState = {
+      time: 60,
+      score: 0,
+      combo: 1,
+      words: getAllWords(),
+      current: null
+    };
+    document.getElementById('game-lobby').style.display = 'none';
+    document.getElementById('game-over').style.display = 'none';
+    document.getElementById('game-active').style.display = 'block';
+    updateGameHud();
+    nextGameRound();
+
+    gameTimerId = setInterval(() => {
+      gameState.time--;
+      updateGameHud();
+      if (gameState.time <= 0) endGame();
+    }, 1000);
+  }
+
+  function updateGameHud() {
+    const tEl = document.getElementById('game-timer');
+    tEl.textContent = gameState.time;
+    tEl.classList.toggle('low', gameState.time <= 10);
+    document.getElementById('game-combo').textContent = gameState.combo;
+    document.getElementById('game-score').textContent = gameState.score;
+  }
+
+  function nextGameRound() {
+    const pool = gameState.words;
+    const w = pool[Math.floor(Math.random() * pool.length)];
+    gameState.current = w;
+    document.getElementById('game-word').textContent = w.en;
+    document.getElementById('game-phonetic').textContent = w.ph;
+
+    const distractors = shuffle(pool.filter(x => x.en !== w.en)).slice(0, 3);
+    const opts = shuffle([w, ...distractors]);
+    const optsEl = document.getElementById('game-options');
+    optsEl.innerHTML = '';
+
+    opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'option-btn';
+      b.innerHTML = `<span>${opt.emoji} ${opt.ru}</span>`;
+      b.addEventListener('click', () => {
+        if (opt.en === w.en) {
+          playTone('ok');
+          b.classList.add('correct');
+          gameState.score += 10 * gameState.combo;
+          gameState.combo = Math.min(4, gameState.combo + 1);
+          clearWordMissed(w.en);
+        } else {
+          playTone('bad');
+          b.classList.add('wrong');
+          gameState.combo = 1;
+          markWordMissed(w.en);
+        }
+        updateGameHud();
+        setTimeout(nextGameRound, 180);
+      });
+      optsEl.appendChild(b);
+    });
+  }
+
+  function endGame() {
+    stopGame();
+    document.getElementById('game-active').style.display = 'none';
+    document.getElementById('game-over').style.display = 'block';
+    const sc = gameState.score;
+    const xpGain = Math.min(40, Math.max(5, Math.round(sc / 10)));
+    addXp(xpGain);
+    let msg = `Твой результат: ${sc} очков (+${xpGain} XP).`;
+    if (sc > state.gameBest) {
+      state.gameBest = sc;
+      saveState();
+      msg += ' Новый личный рекорд! 🏆';
+      fireConfetti();
+      playTone('win');
+    }
+    updateGameBest();
+    document.getElementById('game-result-text').textContent = msg;
+  }
+
+  document.getElementById('btn-start-game').addEventListener('click', startGame);
+  document.getElementById('btn-replay-game').addEventListener('click', startGame);
+
+  // ---------- VOCABULARY ----------
+  let vocabFilter = 'all';
+
+  function renderVocab() {
+    const query = (document.getElementById('vocab-search').value || '').trim().toLowerCase();
+    const all = getAllWords();
+    document.getElementById('vocab-count').textContent = `${all.length} слов`;
+
+    const filtered = all.filter(w => {
+      const isMastered = state.mastered.includes(w.en);
+      if (vocabFilter === 'mastered' && !isMastered) return false;
+      if (vocabFilter === 'learning' && isMastered) return false;
+      if (!query) return true;
+      return w.en.toLowerCase().includes(query) || w.ru.toLowerCase().includes(query);
+    });
+
+    const listEl = document.getElementById('vocab-list');
+    listEl.innerHTML = '';
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted)">Пока ничего не нашлось. Попробуй другой запрос!</div>';
+      return;
+    }
+
+    filtered.forEach(w => {
+      const isMastered = state.mastered.includes(w.en);
+      const item = document.createElement('div');
+      item.className = 'vocab-item';
+      item.innerHTML = `
+        <div style="font-size:26px">${w.emoji}</div>
+        <div class="vocab-info">
+          <div class="vocab-en">${w.en} <span class="vocab-ph">${w.ph}</span></div>
+          <div class="vocab-ru">${w.ru}</div>
+          <div class="vocab-hook">💡 ${w.hook}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="icon-btn" data-speak="${w.en}" title="Послушать">🔊</button>
+          <button class="icon-btn" data-star="${w.en}" title="${isMastered ? 'Убрать из выученных' : 'Отметить как выученное'}">${isMastered ? '⭐' : '☆'}</button>
+        </div>
+      `;
+      listEl.appendChild(item);
+    });
+
+    listEl.querySelectorAll('[data-speak]').forEach(btn => {
+      btn.addEventListener('click', () => speak(btn.dataset.speak, false));
+    });
+    listEl.querySelectorAll('[data-star]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const word = btn.dataset.star;
+        if (state.mastered.includes(word)) {
+          state.mastered = state.mastered.filter(x => x !== word);
+        } else {
+          state.mastered.push(word);
+          playTone('ok');
+        }
+        saveState();
+        renderVocab();
+      });
+    });
+  }
+
+  document.getElementById('vocab-search').addEventListener('input', renderVocab);
+  document.getElementById('btn-vocab-drill').addEventListener('click', startWeakDrill);
+  document.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      vocabFilter = pill.dataset.filter;
+      renderVocab();
+    });
+  });
+
+  // ---------- CHEAT SHEETS ----------
+  const bSel = { subj: 0, verb: 0, obj: 0 };
+
+  function initCheats() {
+    function renderBuilderGroup(id, key, label) {
+      const row = document.getElementById(id);
+      row.innerHTML = `<span class="builder-label">${label}</span>`;
+      BUILDER[key].forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'b-chip' + (bSel[key] === i ? ' active' : '');
+        btn.textContent = `${opt.en} (${opt.ru})`;
+        btn.addEventListener('click', () => {
+          bSel[key] = i;
+          updateBuilder();
+        });
+        row.appendChild(btn);
+      });
+    }
+
+    function updateBuilder() {
+      renderBuilderGroup('b-subj', 'subj', 'Кто:');
+      renderBuilderGroup('b-verb', 'verb', 'Глагол:');
+      renderBuilderGroup('b-obj', 'obj', 'Что:');
+      const s = BUILDER.subj[bSel.subj];
+      const v = BUILDER.verb[bSel.verb];
+      const o = BUILDER.obj[bSel.obj];
+      const en = `${s.en} ${v.en} ${o.en}`;
+      document.getElementById('b-result-en').textContent = en;
+      document.getElementById('b-result-ru').textContent = `${s.ru} → ${v.ru} → ${o.ru}`;
+    }
+
+    updateBuilder();
+    document.getElementById('b-speak').addEventListener('click', () => {
+      speak(document.getElementById('b-result-en').textContent, false);
+    });
+
+    // Real Talk
+    const rtEl = document.getElementById('realtalk-list');
+    REAL_TALK.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'rt-card';
+      card.innerHTML = `
+        <div class="rt-row">
+          <span><span class="rt-tag">Учебник</span> <strong>${item.book}</strong></span>
+          <button class="icon-btn" style="width:28px;height:28px;font-size:13px" data-rt="${item.book}" title="Послушать">🔊</button>
+        </div>
+        <div class="rt-row">
+          <span><span class="rt-tag live">В жизни</span> <strong style="color:var(--primary)">${item.live}</strong> <span style="font-size:12px;color:var(--text-muted)">${item.ph}</span></span>
+          <button class="icon-btn" style="width:28px;height:28px;font-size:13px" data-rt="${item.live}" title="Послушать">🔊</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted)">${item.ru} — «${item.ex}»</div>
+      `;
+      rtEl.appendChild(card);
+    });
+    rtEl.querySelectorAll('[data-rt]').forEach(btn => {
+      btn.addEventListener('click', () => speak(btn.dataset.rt, false));
+    });
+
+    // Reading patterns
+    const patEl = document.getElementById('pattern-list');
+    PATTERNS.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'pattern-item';
+      b.innerHTML = `<strong style="color:var(--primary)">${p.letters} → ${p.sound}</strong><span>🔊 ${p.word} — ${p.ru}</span>`;
+      b.addEventListener('click', () => speak(p.word, true));
+      patEl.appendChild(b);
+    });
+
+    // Cognates
+    const cogEl = document.getElementById('cognate-list');
+    COGNATES.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'pattern-item';
+      b.innerHTML = `<strong>${c.emoji} ${c.en}</strong><span style="color:var(--text-muted)">🔊 ${c.ru}</span>`;
+      b.addEventListener('click', () => speak(c.en, false));
+      cogEl.appendChild(b);
+    });
+  }
+
+  // ---------- DIALOGUES ----------
+  let activeDlgIdx = 0;
+  let dlgStepIdx = 0;
+  let dlgHistory = [];
+
+  function renderDialogues() {
+    const tabsEl = document.getElementById('dialogue-tabs');
+    tabsEl.innerHTML = '';
+    DIALOGUES.forEach((d, idx) => {
+      const b = document.createElement('button');
+      b.className = 'dlg-tab' + (idx === activeDlgIdx ? ' active' : '');
+      b.textContent = d.title;
+      b.addEventListener('click', () => {
+        activeDlgIdx = idx;
+        dlgStepIdx = 0;
+        dlgHistory = [];
+        renderDialogues();
+      });
+      tabsEl.appendChild(b);
+    });
+
+    const dlg = DIALOGUES[activeDlgIdx];
+    const chatEl = document.getElementById('dlg-chat');
+    const choicesWrap = document.getElementById('dlg-choices-wrap');
+    chatEl.innerHTML = '';
+    choicesWrap.innerHTML = '';
+
+    // Show past messages
+    dlgHistory.forEach(msg => {
+      const el = document.createElement('div');
+      el.className = 'chat-msg ' + msg.who;
+      el.innerHTML = `
+        <div class="c-en">${msg.en}</div>
+        <div class="c-ph">${msg.ph}</div>
+        <div class="c-ru">${msg.ru}</div>
+        <div class="chat-msg-actions">
+          <button class="btn btn-soft btn-sm" style="padding:4px 9px;font-size:12px${msg.who === 'me' ? ';background:rgba(255,255,255,0.2);color:#fff' : ''}" data-dspeak="${msg.en}">🔊 Послушать</button>
+        </div>
+      `;
+      chatEl.appendChild(el);
+    });
+
+    if (dlgStepIdx < dlg.steps.length) {
+      const step = dlg.steps[dlgStepIdx];
+      const themMsg = document.createElement('div');
+      themMsg.className = 'chat-msg them';
+      themMsg.innerHTML = `
+        <div class="c-en">${step.them.en}</div>
+        <div class="c-ph">${step.them.ph}</div>
+        <div class="c-ru">${step.them.ru}</div>
+        <div class="chat-msg-actions">
+          <button class="btn btn-primary btn-sm" style="padding:4px 10px;font-size:12px" data-dspeak="${step.them.en}">🔊 Послушать</button>
+          <button class="btn btn-soft btn-sm" style="padding:4px 9px;font-size:12px" data-dslow="${step.them.en}">🐢</button>
+        </div>
+      `;
+      chatEl.appendChild(themMsg);
+
+      const prompt = document.createElement('div');
+      prompt.style.cssText = 'font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:10px';
+      prompt.textContent = 'Твой ответ:';
+      choicesWrap.appendChild(prompt);
+
+      const grid = document.createElement('div');
+      grid.className = 'options-grid';
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+
+      shuffle(step.choices).forEach(ch => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${ch.en}</span><span class="option-sub">${ch.ph} • ${ch.ru}</span>`;
+        btn.addEventListener('click', () => {
+          if (ch.ok) {
+            playTone('ok');
+            speak(ch.en, false);
+            addXp(8);
+            dlgHistory.push({ who: 'them', ...step.them });
+            dlgHistory.push({ who: 'me', en: ch.en, ph: ch.ph, ru: ch.ru });
+            dlgStepIdx++;
+            toast(ch.tip);
+            setTimeout(renderDialogues, 380);
+          } else {
+            playTone('bad');
+            btn.classList.add('wrong');
+            fb.className = 'feedback show bad';
+            fb.innerHTML = `<div class="feedback-title">Почти!</div><div class="feedback-body">${ch.tip}</div>`;
+          }
+        });
+        grid.appendChild(btn);
+      });
+      choicesWrap.appendChild(grid);
+      choicesWrap.appendChild(fb);
+    } else {
+      playTone('win');
+      fireConfetti();
+      addXp(15);
+      choicesWrap.innerHTML = `
+        <div style="text-align:center;padding:12px 0">
+          <div style="font-size:20px;font-weight:900;color:var(--success);margin-bottom:6px">🎉 Диалог пройден! (+15 XP)</div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Попробуй пройти его ещё раз и повторять каждую фразу вслух!</p>
+          <button class="btn btn-primary btn-sm" id="btn-dlg-again">Пройти ещё раз</button>
+        </div>
+      `;
+      document.getElementById('btn-dlg-again').addEventListener('click', () => {
+        dlgStepIdx = 0;
+        dlgHistory = [];
+        renderDialogues();
+      });
+    }
+
+    chatEl.querySelectorAll('[data-dspeak]').forEach(btn => {
+      btn.addEventListener('click', () => speak(btn.dataset.dspeak, false));
+    });
+    chatEl.querySelectorAll('[data-dslow]').forEach(btn => {
+      btn.addEventListener('click', () => speak(btn.dataset.dslow, true));
+    });
+  }
+
+  document.getElementById('btn-dlg-reset').addEventListener('click', () => {
+    dlgStepIdx = 0;
+    dlgHistory = [];
+    renderDialogues();
+  });
+
+  // ---------- MOVIES TRAINER ----------
+  let activeMovieIdx = 0;
+  let movieSubVisible = false;
+  let movieRuVisible = false;
+
+  function renderMovies() {
+    const tabsEl = document.getElementById('movie-tabs');
+    tabsEl.innerHTML = '';
+    MOVIE_SCENES.forEach((sc, idx) => {
+      const b = document.createElement('button');
+      b.className = 'dlg-tab' + (idx === activeMovieIdx ? ' active' : '');
+      b.textContent = sc.tab;
+      b.addEventListener('click', () => {
+        activeMovieIdx = idx;
+        movieSubVisible = false;
+        movieRuVisible = false;
+        renderMovies();
+      });
+      tabsEl.appendChild(b);
+    });
+
+    document.getElementById('movie-score-pill').textContent = `Сцена ${activeMovieIdx + 1}/${MOVIE_SCENES.length}`;
+    const sc = MOVIE_SCENES[activeMovieIdx];
+    const stage = document.getElementById('movie-stage');
+
+    stage.innerHTML = `
+      <div class="movie-scene-card">
+        <div class="step-pills">
+          <span class="step-pill ${!movieSubVisible ? 'active' : ''}">1. На слух</span>
+          <span class="step-pill ${movieSubVisible && !movieRuVisible ? 'active' : ''}">2. EN субтитры</span>
+          <span class="step-pill ${movieRuVisible ? 'active' : ''}">3. Разбор + перевод</span>
+        </div>
+        <span class="movie-genre">${sc.genre}</span>
+        <div style="font-size:18px;font-weight:800;margin-bottom:6px">${sc.title}</div>
+
+        <div class="movie-speed-row">
+          <button class="btn btn-primary btn-sm" id="mv-play-fast">🎬 Как в кино (быстро)</button>
+          <button class="btn btn-soft btn-sm" id="mv-play-norm">🔊 Обычно</button>
+          <button class="btn btn-soft btn-sm" id="mv-play-slow">🐢 Медленно</button>
+        </div>
+
+        <div class="subtitle-box ${movieSubVisible ? '' : 'blurred'}" id="mv-sub-box" title="Нажми, чтобы открыть субтитры">
+          ${sc.html}
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+          <button class="btn btn-soft btn-sm" id="mv-toggle-en">${movieSubVisible ? '🙈 Скрыть EN субтитры' : '👁️ Показать EN субтитры'}</button>
+          <button class="btn btn-soft btn-sm" id="mv-toggle-ru">${movieRuVisible ? 'Скрыть перевод' : '💡 Показать перевод и разбор'}</button>
+        </div>
+
+        ${movieRuVisible ? `
+          <div class="movie-ru-box">${sc.ru}<div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-top:4px">${sc.ph}</div></div>
+          <div class="movie-decode"><strong>🎧 Секрет кино-речи:</strong> ${sc.decode}</div>
+        ` : ''}
+      </div>
+
+      <div style="font-weight:800;font-size:15px;margin-bottom:10px">🧠 Понял сцену? ${sc.question}</div>
+      <div class="options-grid" id="mv-options"></div>
+      <div class="feedback" id="mv-feedback">
+        <div class="feedback-title" id="mv-fb-title"></div>
+        <div class="feedback-body" id="mv-fb-body"></div>
+      </div>
+    `;
+
+    document.getElementById('mv-play-fast').addEventListener('click', () => speak(sc.text, false, 1.12));
+    document.getElementById('mv-play-norm').addEventListener('click', () => speak(sc.text, false, 0.94));
+    document.getElementById('mv-play-slow').addEventListener('click', () => speak(sc.text, true, 0.68));
+    document.getElementById('mv-sub-box').addEventListener('click', () => {
+      if (!movieSubVisible) {
+        movieSubVisible = true;
+        renderMovies();
+      }
+    });
+    document.getElementById('mv-toggle-en').addEventListener('click', () => {
+      movieSubVisible = !movieSubVisible;
+      renderMovies();
+    });
+    document.getElementById('mv-toggle-ru').addEventListener('click', () => {
+      movieRuVisible = !movieRuVisible;
+      if (movieRuVisible) movieSubVisible = true;
+      renderMovies();
+    });
+
+    const optsEl = document.getElementById('mv-options');
+    shuffle(sc.options).forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'option-btn';
+      b.textContent = opt.text;
+      b.addEventListener('click', () => {
+        const fb = document.getElementById('mv-feedback');
+        if (opt.ok) {
+          playTone('ok');
+          b.classList.add('correct');
+          addXp(12);
+          movieSubVisible = true;
+          movieRuVisible = true;
+          optsEl.querySelectorAll('.option-btn').forEach(x => x.disabled = true);
+          fb.className = 'feedback show ok';
+          document.getElementById('mv-fb-title').textContent = '🎉 Красава! +12 XP';
+          document.getElementById('mv-fb-body').textContent = 'Отличное понимание на слух! Теперь переключи на «Как в кино», включи субтитры и попробуй повторить в темпе актёра.';
+          // Show decode right away if hidden
+          if (activeMovieIdx < MOVIE_SCENES.length - 1) {
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'btn btn-primary btn-sm';
+            nextBtn.style.marginTop = '8px';
+            nextBtn.textContent = 'Следующая сцена →';
+            nextBtn.addEventListener('click', () => {
+              activeMovieIdx++;
+              movieSubVisible = false;
+              movieRuVisible = false;
+              renderMovies();
+            });
+            fb.appendChild(nextBtn);
+          }
+        } else {
+          playTone('bad');
+          b.classList.add('wrong');
+          fb.className = 'feedback show bad';
+          document.getElementById('mv-fb-title').textContent = 'Почти!';
+          document.getElementById('mv-fb-body').textContent = 'Послушай ещё раз на скорости «Медленно» или открой английские субтитры.';
+        }
+      });
+      optsEl.appendChild(b);
+    });
+  }
+
+  // ---------- PROGRESS SYNCHRONIZER ----------
+  function encodeSyncData(obj) {
+    const clean = {
+      v: 1,
+      xp: obj.xp || 0,
+      dailyXp: obj.dailyXp || 0,
+      lastDate: obj.lastDate || '',
+      streak: obj.streak || 0,
+      weekLog: Array.isArray(obj.weekLog) ? obj.weekLog : [],
+      completed: Array.isArray(obj.completed) ? obj.completed : [],
+      mastered: Array.isArray(obj.mastered) ? obj.mastered : [],
+      seenWords: Array.isArray(obj.seenWords) ? obj.seenWords : [],
+      missedWords: Array.isArray(obj.missedWords) ? obj.missedWords : [],
+      gameBest: obj.gameBest || 0
+    };
+    const json = JSON.stringify(clean);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return 'ES1:' + btoa(bin);
+  }
+
+  function decodeSyncData(raw) {
+    const trimmed = (raw || '').trim();
+    if (!trimmed) throw new Error('Пустой код');
+    let jsonStr = trimmed;
+    if (trimmed.startsWith('ES1:')) {
+      const bin = atob(trimmed.slice(4));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      jsonStr = new TextDecoder().decode(bytes);
+    }
+    const obj = JSON.parse(jsonStr);
+    if (typeof obj !== 'object' || obj === null || typeof obj.xp !== 'number') {
+      throw new Error('Неверный формат кода');
+    }
+    return obj;
+  }
+
+  function unionArr(a, b) {
+    return Array.from(new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]));
+  }
+
+  function applyImportedState(incoming, mode) {
+    if (mode === 'merge') {
+      state.xp = Math.max(state.xp || 0, incoming.xp || 0);
+      state.streak = Math.max(state.streak || 0, incoming.streak || 0);
+      state.gameBest = Math.max(state.gameBest || 0, incoming.gameBest || 0);
+      state.weekLog = unionArr(state.weekLog, incoming.weekLog);
+      state.completed = unionArr(state.completed, incoming.completed);
+      state.mastered = unionArr(state.mastered, incoming.mastered);
+      state.seenWords = unionArr(state.seenWords, incoming.seenWords);
+      // Keep missed only if not mastered after merge
+      const allMissed = unionArr(state.missedWords, incoming.missedWords);
+      state.missedWords = allMissed.filter(w => !state.mastered.includes(w));
+      if (incoming.lastDate === todayStr()) {
+        state.dailyXp = Math.max(state.dailyXp || 0, incoming.dailyXp || 0);
+        state.lastDate = incoming.lastDate;
+      }
+      toast('🤝 Прогресс объединён с обоих устройств!');
+    } else {
+      state.xp = incoming.xp || 0;
+      state.dailyXp = incoming.dailyXp || 0;
+      state.lastDate = incoming.lastDate || '';
+      state.streak = incoming.streak || 0;
+      state.weekLog = Array.isArray(incoming.weekLog) ? incoming.weekLog : [];
+      state.completed = Array.isArray(incoming.completed) ? incoming.completed : [];
+      state.mastered = Array.isArray(incoming.mastered) ? incoming.mastered : [];
+      state.seenWords = Array.isArray(incoming.seenWords) ? incoming.seenWords : [];
+      state.missedWords = Array.isArray(incoming.missedWords) ? incoming.missedWords : [];
+      state.gameBest = incoming.gameBest || 0;
+      toast('✅ Прогресс заменён!');
+    }
+    saveState();
+    updateHud();
+    updateGameBest();
+    renderHome();
+    if (document.getElementById('view-vocab').classList.contains('active')) renderVocab();
+    playTone('win');
+    closeSyncModal();
+  }
+
+  function copyTextFallback(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(() => {
+        const ta = document.getElementById('sync-export-box');
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+      });
+    }
+    const ta = document.getElementById('sync-export-box');
+    ta.focus();
+    ta.select();
+    document.execCommand('copy');
+    return Promise.resolve();
+  }
+
+  function openSyncModal() {
+    document.getElementById('sync-export-box').value = '';
+    document.getElementById('sync-import-box').value = '';
+    document.getElementById('sync-modal').classList.add('open');
+  }
+  function closeSyncModal() {
+    document.getElementById('sync-modal').classList.remove('open');
+  }
+
+  document.getElementById('btn-sync').addEventListener('click', openSyncModal);
+  document.getElementById('btn-close-sync').addEventListener('click', closeSyncModal);
+  document.getElementById('sync-modal').addEventListener('click', e => {
+    if (e.target.id === 'sync-modal') closeSyncModal();
+  });
+
+  document.getElementById('btn-sync-gen').addEventListener('click', () => {
+    try {
+      const code = encodeSyncData(state);
+      const box = document.getElementById('sync-export-box');
+      box.value = code;
+      copyTextFallback(code).then(() => {
+        toast('📋 Код скопирован! Отправь его себе в Telegram');
+      });
+    } catch (e) {
+      toast('Не удалось создать код');
+    }
+  });
+
+  document.getElementById('btn-sync-download').addEventListener('click', () => {
+    try {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'englishspark-progress-' + todayStr() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast('💾 Файл-копия сохранён!');
+    } catch (e) {
+      toast('Ошибка сохранения файла');
+    }
+  });
+
+  document.getElementById('btn-sync-merge').addEventListener('click', () => {
+    try {
+      const incoming = decodeSyncData(document.getElementById('sync-import-box').value);
+      applyImportedState(incoming, 'merge');
+    } catch (e) {
+      toast('⚠️ Проверь код — кажется, он скопирован не полностью');
+    }
+  });
+
+  document.getElementById('btn-sync-replace').addEventListener('click', () => {
+    try {
+      const incoming = decodeSyncData(document.getElementById('sync-import-box').value);
+      applyImportedState(incoming, 'replace');
+    } catch (e) {
+      toast('⚠️ Проверь код — кажется, он скопирован не полностью');
+    }
+  });
+
+  document.getElementById('sync-file-input').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const incoming = decodeSyncData(String(ev.target.result || ''));
+        applyImportedState(incoming, 'merge');
+      } catch (err) {
+        toast('⚠️ Не удалось прочитать файл прогресса');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // ---------- INIT ----------
+  applyTheme();
+  document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+  initCheats();
+  renderHome();
+  updateGameBest();
+})();
+</script>
+</body>
+</html>
